@@ -20,6 +20,14 @@ The benchmark records compilation, device transfer, median and p95 warm latency,
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
+## Local serving demo
+
+Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. The service uses fixed synthetic weights, validates inputs and binds only to loopback. Not production-ready; see [security scope](SECURITY.md).
+
+## GPU experiment
+
+Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/en/latest/installation.html. Run with `JAX_PLATFORMS=cuda` to avoid silent CPU fallback. Record driver, GPU, package versions and raw reports. Do not reuse CPU dependency pins blindly for CUDA.
+
 ## Status
 
 CPU smoke tests and experimental artifacts are tracked in Actions. NVIDIA GPU measurements, controlled comparisons and independent learner validation are pending. No GPU speedup is claimed. This is a synthetic dense layer, not a trained production model.
