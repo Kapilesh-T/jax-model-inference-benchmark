@@ -39,3 +39,28 @@ def test_http(server, path, body, content_type, status):
             assert json.loads(data) == {"prediction": [8.0, 8.0]}
     finally:
         conn.close()
+
+
+@pytest.mark.parametrize("headers", [
+    [("Content-Length", "2"), ("Content-Length", "2")],
+    [("Content-Length", "2"), ("Transfer-Encoding", "chunked")],
+    [("Content-Length", "+2")],
+    [],
+])
+def test_invalid_framing(server, headers):
+    conn = http.client.HTTPConnection("127.0.0.1", server, timeout=10)
+    try:
+        conn.putrequest("POST", "/predict")
+        conn.putheader("Content-Type", "application/json")
+        for name, value in headers:
+            conn.putheader(name, value)
+        conn.endheaders(b"[]")
+        response = conn.getresponse()
+        assert response.status == 400
+        response.read()
+    finally:
+        conn.close()
+
+
+def test_deep_json(server):
+    test_http(server, "/predict", "[" * 1500 + "]" * 1500, "application/json", 400)
