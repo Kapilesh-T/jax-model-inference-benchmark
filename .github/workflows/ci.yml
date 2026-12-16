@@ -18,7 +18,8 @@ jobs:
           mkdir -p results
           pip-compile --generate-hashes --pip-args="--only-binary=:all:" --output-file=results/requirements-lock.txt requirements-dev.txt
       - name: Install verified dependencies
-        run: python -m pip install --require-hashes --only-binary=:all: -r results/requirements-lock.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r results/requirements-lock.txt
       - run: python -m ruff check .
       - run: python -m coverage run --source=inference,benchmark,serve -m pytest -q
       - run: python -m coverage report
