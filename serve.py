@@ -26,9 +26,16 @@ def predict(values):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(5)
+        super().setup()
+
     def do_POST(self):
         if self.path != "/predict":
             self.send_error(404)
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.send_error(415)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -37,7 +44,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             payload = json.loads(self.rfile.read(size))
             result = predict(payload)
-        except (ValueError, TypeError, OverflowError):
+        except (ValueError, TypeError, OverflowError, TimeoutError):
             self.send_error(400)
             return
         body = json.dumps({"prediction": result}).encode()
