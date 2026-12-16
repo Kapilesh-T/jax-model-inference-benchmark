@@ -24,6 +24,10 @@ jobs:
       - run: mkdir -p results && python -m coverage xml -o results/coverage.xml
       - run: python benchmark.py --output results
       - run: python -m pip freeze > results/environment-lock.txt
+      - name: Generate CycloneDX software bill of materials
+        run: |
+          python -m pip_audit --local --format cyclonedx-json --output results/sbom.cdx.json
+          python -c "import json; d=json.load(open('results/sbom.cdx.json')); assert d['bomFormat']=='CycloneDX' and d['components']"
       - name: Generate artifact checksums
         run: |
           cd results
