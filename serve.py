@@ -38,13 +38,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(415)
             return
         try:
-            size = int(self.headers.get("Content-Length", "0"))
+            lengths = self.headers.get_all("Content-Length", [])
+            if self.headers.get("Transfer-Encoding") is not None or len(lengths) != 1:
+                self.send_error(400)
+                return
+            if not lengths[0].isascii() or not lengths[0].isdigit():
+                self.send_error(400)
+                return
+            size = int(lengths[0])
             if not 0 < size <= MAX_BODY:
                 self.send_error(413)
                 return
-            payload = json.loads(self.rfile.read(size))
+            raw = self.rfile.read(size)
+            if len(raw) != size:
+                self.send_error(400)
+                return
+            payload = json.loads(raw)
             result = predict(payload)
-        except (ValueError, TypeError, OverflowError, TimeoutError):
+        except (ValueError, TypeError, OverflowError, TimeoutError, RecursionError):
             self.send_error(400)
             return
         body = json.dumps({"prediction": result}).encode()
