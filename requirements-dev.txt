@@ -1,4 +1,4 @@
 -r requirements.txt
 ruff==0.11.13
-pip-audit==2.9.0
+pip-audit==2.10.1
 coverage==7.18.0
