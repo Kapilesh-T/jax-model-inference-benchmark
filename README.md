@@ -1,5 +1,9 @@
 # JAX Model Inference Benchmark
 
+[![CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Kapilesh-T/jax-model-inference-benchmark)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases)
+
+[Threat model](docs/THREAT_MODEL.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [External GPU evidence](docs/EXTERNAL_GPU_EVIDENCE.md)
+
 AI-assisted educational project aligned with the Google Developers × NVIDIA learning badge **Scale and Serve JAX Models on NVIDIA GPUs**.
 
 ## Architecture
