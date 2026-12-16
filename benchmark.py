@@ -1,49 +1,84 @@
-"""Compare warm dense inference latency on synthetic inputs."""
-import statistics
+"""Reproducible synthetic dense inference benchmark."""
+import argparse
+import csv
+import json
+import platform
 import time
+from pathlib import Path
 
 import jax
-import jax.numpy as jnp
 import numpy as np
 
-
-def inference(x, w, b):
-    return x @ w + b
+from inference import inference
 
 
-def measure(fn, args, repeats=20):
-    def run():
-        result = fn(*args)
-        if hasattr(result, 'block_until_ready'):
-            result.block_until_ready()
-        return result
+def synchronize(value):
+    if hasattr(value, "block_until_ready"):
+        value.block_until_ready()
+    return value
 
-    run()
+
+def measure(fn, args, repeats):
+    synchronize(fn(*args))
     samples = []
     for _ in range(repeats):
         start = time.perf_counter()
-        run()
+        synchronize(fn(*args))
         samples.append((time.perf_counter() - start) * 1000)
-    return statistics.median(samples)
+    return {"median_ms": float(np.median(samples)),
+            "p95_ms": float(np.percentile(samples, 95)),
+            "samples_ms": samples}
+
+
+def benchmark(batch=128, width=256, outputs=128, repeats=20):
+    if not all(1 <= v <= 2048 for v in (batch, width, outputs)):
+        raise ValueError("Dimensions must be between 1 and 2048")
+    if not 1 <= repeats <= 1000:
+        raise ValueError("Repeats must be between 1 and 1000")
+    rng = np.random.default_rng(42)
+    args = tuple(rng.standard_normal(s).astype(np.float32)
+                 for s in [(batch, width), (width, outputs), (outputs,)])
+    start = time.perf_counter()
+    device_args = tuple(synchronize(jax.device_put(a)) for a in args)
+    transfer = (time.perf_counter() - start) * 1000
+    start = time.perf_counter()
+    compiled = jax.jit(inference).lower(*device_args).compile()
+    compile_ms = (time.perf_counter() - start) * 1000
+    expected = inference(*args)
+    rows = []
+    for name, fn, inputs in [("numpy", inference, args),
+                             ("jax_eager", inference, device_args),
+                             ("jax_jit", compiled, device_args)]:
+        np.testing.assert_allclose(np.asarray(fn(*inputs)), expected,
+                                   rtol=1e-3, atol=1e-3)
+        metrics = measure(fn, inputs, repeats)
+        rows.append({"backend": name, **metrics,
+                     "rows_per_second": batch * 1000 / metrics["median_ms"]})
+    return {"python": platform.python_version(), "platform": platform.platform(),
+            "processor": platform.processor(), "jax": jax.__version__,
+            "numpy": np.__version__, "devices": [str(d) for d in jax.devices()],
+            "shape": [batch, width, outputs], "dtype": "float32", "seed": 42,
+            "transfer_ms": transfer, "compile_ms": compile_ms, "results": rows}
 
 
 def main():
-    rng = np.random.default_rng(42)
-    args = tuple(rng.standard_normal(shape).astype(np.float32)
-                 for shape in [(128, 256), (256, 128), (128,)])
-    device_args = tuple(jax.device_put(a) for a in args)
-    for a in device_args:
-        a.block_until_ready()
-    compiled = jax.jit(inference)
-    expected = inference(*args)
-    np.testing.assert_allclose(np.asarray(compiled(*device_args)), expected,
-                               rtol=1e-3, atol=1e-3)
-    print(f'JAX {jax.__version__}; NumPy {np.__version__}; devices: {jax.devices()}')
-    for name, fn, inputs in [('NumPy', inference, args),
-                              ('JAX eager', inference, device_args),
-                              ('JAX JIT', compiled, device_args)]:
-        print(f'{name}: {measure(fn, inputs):.3f} ms median')
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name, default in [("batch", 128), ("width", 256), ("outputs", 128),
+                          ("repeats", 20)]:
+        parser.add_argument("--" + name, type=int, default=default)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    result = benchmark(args.batch, args.width, args.outputs, args.repeats)
+    print(json.dumps(result, indent=2))
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        (args.output / "benchmark.json").write_text(json.dumps(result, indent=2))
+        with (args.output / "benchmark.csv").open("w", newline="") as handle:
+            fields = ["backend", "median_ms", "p95_ms", "rows_per_second"]
+            writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(result["results"])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
