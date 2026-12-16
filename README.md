@@ -1,27 +1,29 @@
 # JAX Model Inference Benchmark
 
-An educational project aligned with the Google Developers × NVIDIA learning badge **Scale and Serve JAX Models on NVIDIA GPUs**.
+AI-assisted educational project aligned with the Google Developers × NVIDIA learning badge **Scale and Serve JAX Models on NVIDIA GPUs**.
 
-## Status
-Initial AI-assisted implementation; independent learner validation and GPU experiments pending.
+## Architecture
 
-## Run locally
+Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → correctness comparison → synchronized latency measurement → JSON and CSV reports.
+
+## Quick start
 
 Use Python 3.12 in a virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
-python benchmark.py
+python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output results
 python -m pytest -q
 ```
 
-The benchmark compares NumPy, eager JAX and JIT-compiled JAX on a synthetic dense inference workload. It reports median warm execution latency, excluding compilation and input transfers. JAX outputs are synchronized before timing ends. No measured results are claimed here. CPU/GPU comparisons require separately documented hardware and equivalent workloads. Model serving is a future milestone.
+The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. Top-level CPU dependencies are pinned; a full transitive lock is pending.
 
-## Learning goals
-- Numerical arrays and model inference
-- JIT compilation and asynchronous execution
-- Reproducible measurement and numerical correctness
-- Future GPU experiments and model serving
+[Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
+
+## Status
+
+CPU smoke tests and experimental artifacts are tracked in Actions. NVIDIA GPU measurements, controlled comparisons and independent learner validation are pending. No GPU speedup is claimed. This is a synthetic dense layer, not a trained production model.
 
 ## Disclosure
-Initial code and documentation were generated with AI assistance. Independent implementation, review and experimental validation remain learning milestones.
+
+Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones.
