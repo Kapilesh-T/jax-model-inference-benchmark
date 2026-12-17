@@ -9,9 +9,8 @@ RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements-runtime-lock.txt \
     && /opt/venv/bin/python -m pip check
 COPY benchmark.py inference.py serve.py ./
-# Create the runtime account before removing unused login utilities.
+# Retain essential OS packages; the strict scanner gates publication.
 RUN useradd --create-home --uid 10001 benchmark \
-    && apt-get purge -y login passwd \
     && test "$(id -u benchmark)" = 10001 \
     && test "$(id -g benchmark)" != 0 \
     && /opt/venv/bin/python -m pip check
