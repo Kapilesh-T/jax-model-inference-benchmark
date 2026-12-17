@@ -89,6 +89,8 @@ jobs:
           format: table
           exit-code: '1'
           severity: HIGH,CRITICAL
+      - name: Validate exact publication image
+        run: docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges jax-benchmark:ci --batch 4 --width 8 --outputs 2 --repeats 2
       - name: Publish commit-tagged image
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
