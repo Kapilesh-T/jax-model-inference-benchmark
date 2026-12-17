@@ -15,14 +15,18 @@ Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → correctness co
 Use Python 3.12 in a virtual environment.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
 python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output results
 python -m pytest -q
 ```
 
-The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. Top-level CPU dependencies are pinned; a full transitive lock is pending.
+The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. CPU development dependencies are pinned in the committed hash-verified lockfile.
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
+
+## Experimental wheel
+
+The [v0.2.0rc1 wheel](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc1) is a benchmark-only release candidate. Exact locked-environment wheel validation and GPU validation remain pending.
 
 ## Local serving demo
 
