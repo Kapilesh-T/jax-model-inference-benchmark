@@ -1,18 +1,27 @@
-# Build Python dependencies on the same Ubuntu release as the runtime.
+# Canonical's maintained minimal Python runtime (same Ubuntu release).
+FROM ubuntu/python:3.12-24.04_stable AS runtime-base
 FROM ubuntu:24.04 AS builder
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates zstd libstdc++6
 COPY requirements-runtime-lock.txt /tmp/requirements-runtime-lock.txt
 RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/requirements-runtime-lock.txt \
     && /opt/venv/bin/python -m pip check
+COPY --from=runtime-base /var/lib/chisel/manifest.wall /tmp/manifest.wall
+COPY scripts/chisel_inventory.py /tmp/chisel_inventory.py
+RUN mkdir -p /extra/var/lib/dpkg /tmp/native \
+    && cd /tmp/native \
+    && apt-get download "libstdc++6=$(dpkg-query -W -f='${Version}' libstdc++6)" \
+    && dpkg-deb -x ./*.deb /extra \
+    && zstd -dc /tmp/manifest.wall > /tmp/manifest.jsonwall \
+    && python3 /tmp/chisel_inventory.py /tmp/manifest.jsonwall ./*.deb /extra/var/lib/dpkg/status
 
-# Canonical's maintained minimal Python image; no account-management tools
-# from the builder are copied into the runtime.
-FROM ubuntu/python:3.12-24.04_stable
+FROM runtime-base
 ENV JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PYTHONPATH=/opt/python-deps HOME=/tmp
+# Keep the original Chisel manifest and supply a complete scanner-readable
+# inventory derived from it plus the extra native package's exact metadata.
+COPY --from=builder /extra/ /
 COPY --from=builder /opt/venv/lib/python3.12/site-packages/ /opt/python-deps/
 COPY benchmark.py inference.py serve.py /app/
 USER 10001:10001
