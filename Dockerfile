@@ -16,7 +16,19 @@ RUN mkdir -p /extra/var/lib/dpkg /tmp/native \
     && zstd -dc /tmp/manifest.wall > /tmp/manifest.jsonwall \
     && python3 /tmp/chisel_inventory.py /tmp/manifest.jsonwall ./*.deb /extra/var/lib/dpkg/status
 
-FROM runtime-base
+# Assemble a clean root filesystem, excluding the unused vulnerable
+# Pebble service manager. A scratch final stage prevents its bytes from
+# remaining in any published image layer.
+COPY --from=runtime-base / /runtime-root/
+RUN test -f /runtime-root/usr/bin/pebble \
+    && rm /runtime-root/usr/bin/pebble \
+    && test ! -e /runtime-root/usr/bin/pebble \
+    && test -x /runtime-root/usr/bin/python3.12
+
+FROM scratch
+COPY --from=builder /runtime-root/ /
+LABEL org.opencontainers.image.source="https://github.com/Kapilesh-T/jax-model-inference-benchmark"
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ENV JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PYTHONPATH=/opt/python-deps HOME=/tmp
 # Keep the original Chisel manifest and supply a complete scanner-readable
