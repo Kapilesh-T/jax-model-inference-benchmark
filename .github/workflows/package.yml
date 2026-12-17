@@ -48,3 +48,38 @@ jobs:
           persist-credentials: false
       - run: docker build -t jax-benchmark:ci .
       - run: docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges jax-benchmark:ci --batch 4 --width 8 --outputs 2 --repeats 2
+      - name: Scan container for high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: jax-benchmark:ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [package, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t jax-benchmark:ci .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: jax-benchmark:ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+      - name: Publish commit-tagged image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag jax-benchmark:ci "$image"
+          docker push "$image"
+          docker logout ghcr.io
