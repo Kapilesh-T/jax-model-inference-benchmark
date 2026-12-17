@@ -71,7 +71,7 @@ jobs:
           path: trivy-report.json
           if-no-files-found: error
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [package, container]
     runs-on: ubuntu-latest
     timeout-minutes: 25
