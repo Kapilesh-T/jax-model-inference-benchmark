@@ -1,6 +1,11 @@
 FROM ubuntu:24.04
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
+    && for pkg in login passwd; do \
+         version="$(dpkg-query -W -f='${Version}' "$pkg")"; \
+         dpkg --compare-versions "$version" ge '1:4.13+dfsg1-4ubuntu3.4' || exit 1; \
+         printf '%s %s\n' "$pkg" "$version"; \
+       done \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
