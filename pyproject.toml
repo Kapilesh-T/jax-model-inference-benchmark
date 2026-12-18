@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "jax-model-inference-benchmark"
-version = "0.2.0rc4"
+version = "0.2.0rc5"
 description = "Educational synthetic dense inference benchmark"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
-dependencies = ["jax==0.4.38", "numpy==2.2.6"]
+dependencies = ["jax==0.12.1", "numpy==2.5.5"]
 
 [project.scripts]
 jax-benchmark = "jax_model_inference_benchmark.benchmark:main"

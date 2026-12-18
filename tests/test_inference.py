@@ -3,9 +3,9 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from jax_model_inference_benchmark import benchmark as benchmark_module
 from benchmark import benchmark, prepare_device_args
 from inference import inference
+from jax_model_inference_benchmark import benchmark as benchmark_module
 
 
 @pytest.mark.parametrize("shape", [(1, 2, 1), (4, 8, 3), (2, 1, 4)])

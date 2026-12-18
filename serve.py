@@ -1,5 +1,10 @@
 """Source-tree compatibility wrapper."""
-from jax_model_inference_benchmark.serve import BoundedHTTPServer, Handler, main, predict
+from jax_model_inference_benchmark.serve import (
+    BoundedHTTPServer,
+    Handler,
+    main,
+    predict,
+)
 
 __all__ = ["BoundedHTTPServer", "Handler", "main", "predict"]
 

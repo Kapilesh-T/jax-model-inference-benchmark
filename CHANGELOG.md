@@ -1,6 +1,16 @@
 # Changelog
 
-## v0.2.0rc4 — release candidate
+## v0.2.0rc5 — release candidate
+
+- Update JAX and jaxlib to 0.12.1, NumPy to 2.5.5, pytest to 9.2.0, Ruff to 0.17.7 and pip-audit to 2.10.1; lock new transitive dependencies and all candidate wheel hashes.
+- Candidate compatibility [CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50241677156) passed 37 tests and the 90% coverage gate with 94% reported coverage; audit found no known vulnerabilities. Release still requires its own same-commit checks.
+- Bound HTTP workers and enforce a connection deadline; add concurrent-client, slow-client and truncated-request tests.
+- Run five fresh CPU processes with 200 repetitions each. Pin both container bases by observed digest.
+- Retain the current Chisel-based runtime: a simpler Debian Python image failed the strict scan with 49 HIGH findings and no fixed versions reported. No scan suppression was added.
+
+## v0.2.0rc4 — published 18 December 2026
+
+Published at commit [10fb892](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/10fb892a51204fdf56c22ae81e48b9c6d3c49956); [package publication](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50239810094) verified wheel, sdist, image and provenance.
 
 - Install a dedicated Python package namespace; retain source-tree wrappers for existing commands.
 - Include requirements and test/support files in the source distribution, and test both distributions.
