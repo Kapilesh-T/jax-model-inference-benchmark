@@ -22,7 +22,7 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
           python -m pip check
       - run: python -m ruff check .
-      - run: python -m coverage run --branch --source=inference,benchmark,serve -m pytest -q
+      - run: python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
       - run: python -m coverage report --fail-under=90
       - run: mkdir -p results && python -m coverage xml -o results/coverage.xml
       - run: python benchmark.py --output results

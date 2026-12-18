@@ -35,7 +35,8 @@ ENV JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 # inventory derived from it plus the extra native package's exact metadata.
 COPY --from=builder /extra/ /
 COPY --from=builder /opt/venv/lib/python3.12/site-packages/ /opt/python-deps/
-COPY benchmark.py inference.py serve.py /app/
+COPY benchmark.py /app/
+COPY jax_model_inference_benchmark/ /app/jax_model_inference_benchmark/
 USER 10001:10001
 WORKDIR /tmp
 ENTRYPOINT ["/usr/bin/python3.12", "/app/benchmark.py"]

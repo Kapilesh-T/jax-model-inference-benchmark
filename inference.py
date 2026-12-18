@@ -1,5 +1,4 @@
-"""Backend-independent dense layer."""
+"""Source-tree compatibility wrapper."""
+from jax_model_inference_benchmark.inference import inference
 
-
-def inference(x, w, b):
-    return x @ w + b
+__all__ = ["inference"]

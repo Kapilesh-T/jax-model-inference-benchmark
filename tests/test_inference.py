@@ -3,7 +3,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-import benchmark as benchmark_module
+from jax_model_inference_benchmark import benchmark as benchmark_module
 from benchmark import benchmark, prepare_device_args
 from inference import inference
 
