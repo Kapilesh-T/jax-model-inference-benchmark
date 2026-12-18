@@ -1,0 +1,71 @@
+name: Candidate dependency compatibility
+on:
+  push:
+    branches: [audit-dependency-compatibility-20261218]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Obtain PyPI wheel hashes for exact candidate releases
+        run: |
+          python - <<'PY'
+          import json, re, urllib.request
+          from pathlib import Path
+          versions = {"jax":"0.12.1", "jaxlib":"0.12.1", "numpy":"2.5.5",
+                      "pytest":"9.2.0", "ruff":"0.17.7", "pip-audit":"2.10.1"}
+          blocks = {}
+          for package, version in versions.items():
+              with urllib.request.urlopen(f"https://pypi.org/pypi/{package}/{version}/json", timeout=30) as response:
+                  data = json.load(response)
+              assert data["info"]["version"] == version
+              hashes = sorted({f["digests"]["sha256"] for f in data["urls"]
+                               if f["filename"].endswith(".whl") and not f["yanked"]})
+              assert hashes and all(re.fullmatch("[0-9a-f]{64}", h) for h in hashes)
+              blocks[package] = package + "==" + version + " " + " ".join("--hash=sha256:" + h for h in hashes)
+              print("LOCK", blocks[package])
+              print("METADATA", package, json.dumps(data["info"]["requires_dist"]))
+          for name in ("requirements-lock.txt", "requirements-runtime-lock.txt"):
+              path = Path(name)
+              lines = path.read_text().splitlines()
+              output = []
+              i = 0
+              while i < len(lines):
+                  line = lines[i]
+                  key = line.split("==", 1)[0]
+                  if key in blocks:
+                      output.append(blocks[key])
+                      while lines[i].endswith(chr(92)):
+                          i += 1
+                  else:
+                      output.append(line)
+                  i += 1
+              path.write_text("\n".join(output) + "\n")
+          PY
+      - name: Install and test candidate with exact wheel hashes
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
+          python -m pip check
+          python -m ruff check .
+          python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
+          python -m coverage report --fail-under=90
+          python -m pip_audit --local
+          python benchmark.py --repeats 200 --output candidate-results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: candidate-locks
+          path: |
+            requirements-lock.txt
+            requirements-runtime-lock.txt
+            candidate-results/
