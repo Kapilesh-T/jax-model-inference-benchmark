@@ -1,6 +1,9 @@
 """Local-only synthetic inference HTTP demonstration."""
 import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import socket
+import threading
+from functools import lru_cache
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import jax
 import numpy as np
@@ -9,9 +12,15 @@ from .inference import inference
 
 WIDTH = 8
 MAX_BODY = 4096
-WEIGHTS = jax.device_put(np.ones((WIDTH, 2), dtype=np.float32))
-BIAS = jax.device_put(np.zeros(2, dtype=np.float32))
-MODEL = jax.jit(inference)
+MAX_WORKERS = 4
+REQUEST_TIMEOUT = 5.0
+
+
+@lru_cache(maxsize=1)
+def model():
+    weights = jax.device_put(np.ones((WIDTH, 2), dtype=np.float32))
+    bias = jax.device_put(np.zeros(2, dtype=np.float32))
+    return jax.jit(inference), weights, bias
 
 
 def predict(values):
@@ -22,12 +31,59 @@ def predict(values):
     x = np.asarray(values, dtype=np.float32)
     if not np.isfinite(x).all():
         raise ValueError("Nonfinite input")
-    return np.asarray(MODEL(jax.device_put(x), WEIGHTS, BIAS)).tolist()
+    compiled, weights, bias = model()
+    return np.asarray(compiled(jax.device_put(x), weights, bias)).tolist()
+
+
+class BoundedHTTPServer(ThreadingHTTPServer):
+    """Reject excess connections instead of spawning unlimited threads."""
+
+    def __init__(self, address, handler, max_workers=MAX_WORKERS):
+        self.slots = threading.BoundedSemaphore(max_workers)
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
 
 
 class Handler(BaseHTTPRequestHandler):
+    request_timeout = REQUEST_TIMEOUT
+
+    def handle(self):
+        # A timer shuts down socket I/O even if bytes keep arriving before
+        # the inactivity timeout. It cannot interrupt native JAX compute.
+        timer = threading.Timer(self.request_timeout, self.expire_connection)
+        timer.daemon = True
+        timer.start()
+        try:
+            super().handle()
+        except OSError:
+            pass  # peer disconnected or connection deadline expired
+        finally:
+            timer.cancel()
+            timer.join()
+
+    def expire_connection(self):
+        try:
+            self.request.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass  # socket already closed
+
     def setup(self):
-        self.request.settimeout(5)
+        self.request.settimeout(self.request_timeout)
         super().setup()
 
     def do_POST(self):
@@ -67,7 +123,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    with HTTPServer(("127.0.0.1", 8000), Handler) as server:
+    # Warm the small model before accepting concurrent requests.
+    predict([0] * WIDTH)
+    with BoundedHTTPServer(("127.0.0.1", 8000), Handler) as server:
         server.serve_forever()
 
 

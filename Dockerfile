@@ -1,6 +1,6 @@
 # Canonical's maintained minimal Python runtime (same Ubuntu release).
-FROM ubuntu/python:3.12-24.04_stable AS runtime-base
-FROM ubuntu:24.04 AS builder
+FROM ubuntu/python:3.12-24.04_stable@sha256:0510c37ab57ed1912871add1accccba600a6ad3b76e619e80dec34ddf2e881b4 AS runtime-base
+FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 AS builder
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates zstd libstdc++6
 COPY requirements-runtime-lock.txt /tmp/requirements-runtime-lock.txt

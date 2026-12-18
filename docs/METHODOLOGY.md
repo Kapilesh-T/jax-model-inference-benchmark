@@ -19,3 +19,5 @@ Report the median and min/max (or IQR) of the five run medians for each backend.
 ## Default-shape correctness check
 
 The larger regression case uses a float64 reference for a float32 matrix product and bias add. It retains the original strict small-shape tests. In highest JAX matmul precision, a conservative round-to-nearest forward-error bound is gamma_n times (abs(x) @ abs(w) + abs(b)), where n = 2K + 1 and gamma_n = n*u/(1-n*u), with u = float32 machine epsilon / 2. The test also enforces the benchmark's existing 1e-3 absolute/relative agreement threshold. This bound assumes ordinary FP32 arithmetic and finite normal inputs; it does not establish reduced-precision GPU accuracy.
+
+The CI workflow runs this five-process experiment with BLAS/OMP thread environment variables set to one and retains all raw samples, CPU information and `run-summary.json`. JAX runtime thread count, shared-host contention and clocks are not fully controlled. This is a repeatability check, not a definitive performance ranking.

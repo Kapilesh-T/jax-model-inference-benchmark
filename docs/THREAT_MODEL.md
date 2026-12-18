@@ -1,13 +1,13 @@
 # Local inference threat model
 
-Scope: synthetic model, loopback HTTP, single process. Assets: availability, input integrity and local environment. Trust boundary: HTTP request parser and JSON input.
+Scope: synthetic model, loopback HTTP, at most four request workers. Assets: availability, input integrity and local environment.
 
 | Threat | Control | Residual risk |
 |---|---|---|
-| Oversized payload | 4096-byte limit | Slow clients can occupy the single worker |
+| Oversized or malformed input | 4096-byte body limit, framing and JSON validation | Header parser is Python's standard library |
 | Invalid numeric input | Shape, type, magnitude and finite checks | No semantic model validation |
+| Slow or excess clients | Connection-wide five-second socket shutdown timer; bounded workers; excess connections closed | Cannot preempt native JAX inference; no rate limit |
 | Network exposure | Loopback binding | Local processes can access endpoint |
-| Dependency compromise | Mandatory pip-audit | Unknown vulnerabilities remain |
-| Resource exhaustion | Socket inactivity timeout and fixed input shape | No absolute request deadline or rate limiting |
+| Dependency compromise | Hash locks, mandatory pip-audit | Unknown vulnerabilities remain |
 
-Do not expose publicly. Production deployment requires authentication, TLS, concurrency limits, absolute deadlines, monitoring and a hardened server. Tests cover valid requests, malformed JSON, oversized bodies, unsupported media types and unknown routes.
+The demo warms its synthetic model before accepting requests. It is not a production HTTP server. The deadline closes socket I/O, not a guarantee of compute cancellation. Do not expose publicly; production requires authentication, TLS, monitoring and a hardened server. Tests include malformed and truncated bodies, invalid numeric values, concurrent clients, a slow header sender and worker saturation.

@@ -8,7 +8,7 @@ python3.12 -m venv .venv
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
 python -m pip check
 python -m pytest -q
-python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output results
+python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 200 --output results
 ```
 
 To build the **same version of the build toolchain used by CI**, run:
@@ -24,6 +24,6 @@ The separate build lock pins `build`, `pyproject-hooks`, `setuptools` and `wheel
 
 Choose a successful [CPU Actions run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) and download its `cpu-benchmark` artifact. Verify `SHA256SUMS` against the downloaded `benchmark.json`, `benchmark.csv`, `coverage.xml`, `sbom.cdx.json`, and environment lock. Record CPU model, thread settings, exact installed versions and run-to-run variability. CI shared-runner timing is not a controlled hardware comparison.
 
-The container build still uses mutable, security-updated Ubuntu/Canonical base tags and packages from the build-time apt repository. The GHCR publication workflow records the **exact published manifest digest** in a `ghcr-image-provenance` artifact and checks the digest against the remote registry. To inspect a published image, use the recorded commit tag or its `sha256` digest; rebuilding from the same source may produce different bytes. The Python prerelease workflow must pass container, package, and GHCR gates before publishing; it downloads its own published assets and validates their SHA-256 checksums.
+The container uses digest-pinned Ubuntu/Canonical base images, with digests observed in the successful rc4 CI build. Build-time apt security updates still vary, so a rebuild is not byte-reproducible. Refresh base digests only with smoke tests and a strict vulnerability scan; the retained Chisel inventory and removal of unused Pebble are explicit, not scanner suppressions. The GHCR publication workflow records the **exact published manifest digest** in a `ghcr-image-provenance` artifact and checks the digest against the remote registry. To inspect a published image, use the recorded commit tag or its `sha256` digest; rebuilding from the same source may produce different bytes. The Python prerelease workflow must pass container, package, and GHCR gates before publishing; it downloads its own published assets and validates their SHA-256 checksums.
 
 Independent GPU measurements and external technical review have **not** been performed.
