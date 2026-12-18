@@ -1,5 +1,9 @@
 # v0.2.0 release preparation and prerelease provenance
 
+## v0.2.0rc4 candidate
+
+The package workflow now tests the source distribution and installed wheel outside the checkout, uses the dedicated Python namespace, and requires signed GitHub Actions build provenance for both distributions and the GHCR image digest before publishing. Published files are compared against the prepublication CI manifest. This is a configuration and release candidate, not proof that its checks ran successfully. Inspect the current workflow and release page for actual results. Historical rc3 assets are unchanged.
+
 ## Published prerelease: v0.2.0rc3
 
 [v0.2.0rc3](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc3) was published on 18 December 2026 at commit `3b2e813df0e2450f84625937c520159047d4e20c`. The [package run 50233432708](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432708) successfully validated the wheel, container and registry digest, and re-downloaded the release assets for checksum validation.

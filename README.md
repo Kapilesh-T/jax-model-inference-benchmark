@@ -30,6 +30,8 @@ The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-ben
 
 The [v0.2.0rc3 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc3) was published on 18 December 2026 for commit [3b2e813](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/3b2e813df0e2450f84625937c520159047d4e20c). Its [package workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432708) verified the downloaded release checksums and GHCR digest. Later main-branch changes are not included in the historical rc3 wheel. No signed build attestation or GPU experiment is implied.
 
+The next candidate, `v0.2.0rc4`, installs the dedicated `jax_model_inference_benchmark` package instead of generic top-level modules. Source-tree commands remain available through small wrappers; installed users run `jax-benchmark`. Its workflow requires attested build provenance, a scanned and attested registry image, and verification of downloaded files against the original CI manifest. Consult the [release page](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) and workflow results before treating the candidate as published.
+
 ## Local serving demo
 
 Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. The service uses fixed synthetic weights, validates inputs and binds only to loopback. Not production-ready; see [security scope](SECURITY.md).

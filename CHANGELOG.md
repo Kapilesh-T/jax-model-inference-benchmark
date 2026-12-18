@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased (after v0.2.0rc3)
+## v0.2.0rc4 — release candidate
+
+- Install a dedicated Python package namespace; retain source-tree wrappers for existing commands.
+- Include requirements and test/support files in the source distribution, and test both distributions.
+- Require build provenance and registry digest attestations; compare downloaded release bytes to the original CI manifest.
+- Record intentional publication skips in workflow summaries; preserve historical tags.
 
 - Separate backend initialization from workload placement; report repeat count and within-run IQR.
 - Increase default warm samples to 200 and document fresh-process repetitions.
