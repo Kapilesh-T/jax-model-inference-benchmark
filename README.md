@@ -26,7 +26,7 @@ The benchmark records compilation, device transfer, median and p95 warm latency,
 
 ## Experimental wheel
 
-The [v0.2.0rc1 wheel](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc1) is a benchmark-only release candidate. Exact locked-environment wheel validation and GPU validation remain pending.
+The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc2) contains experimental CPU-validated Python distributions. Its release tag points to commit [2a08050](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/2a08050a520fa1903ebbbba3c884417768cca3e3), **not** to the current main-branch image/build. The later [package CI run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) produced separate artifacts whose SHA-256 digests differ from the prerelease assets. Do not interchange their checksums or claim that rc2 contains later commits. CPU wheel installation was tested in CI; independent reproduction and GPU validation remain pending. See [release provenance](docs/RELEASE_0.2.0.md).
 
 ## Local serving demo
 

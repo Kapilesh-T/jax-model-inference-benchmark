@@ -23,7 +23,7 @@ def status(record: str) -> str:
 def main() -> None:
     manifest, deb, output = map(Path, sys.argv[1:])
     records = [json.loads(line) for line in manifest.read_text().splitlines()]
-    if records[0]["count"] != len(records):
+    if not records or records[0].get("count") != len(records):
         raise ValueError("Incomplete Chisel manifest")
     packages = [row for row in records if row.get("kind") == "package"]
     if not packages:
@@ -31,6 +31,9 @@ def main() -> None:
     metadata = {}
     for package in packages:
         name, version, arch = (package[key] for key in ("name", "version", "arch"))
+        key = (name, arch)
+        if key in metadata:
+            raise ValueError(f"Duplicate Chisel package entry: {name} {arch}")
         choices = command("apt-cache", "show", f"{name}={version}").strip().split("\n\n")
         match = next((entry for entry in choices
                       if fields(entry).get("Package") == name
@@ -38,7 +41,7 @@ def main() -> None:
                       and fields(entry).get("Architecture") == arch), None)
         if match is None:
             raise ValueError(f"Exact metadata unavailable: {name} {version} {arch}")
-        metadata[(name, arch)] = status(match)
+        metadata[key] = status(match)
     extra = command("dpkg-deb", "-f", str(deb))
     info = fields(extra)
     if info["Package"] != "libstdc++6":

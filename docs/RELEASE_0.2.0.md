@@ -1,10 +1,21 @@
-# Proposed v0.2.0
+# v0.2.0 release preparation and prerelease provenance
 
-- Immutable action pins and updated official action versions.
-- Coverage reporting and CLI export regression test.
-- Hash-enforced binary dependency installation in CI.
-- Verified historical CPU benchmark evidence and threat model.
+The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc2) was published on 17 December 2026 from tag/commit `2a08050a520fa1903ebbbba3c884417768cca3e3`. It is **not** a release of the later main-branch commit `c083f456955403cef20dcef0a5a47ccc96ae4ba9`.
+
+GitHub-reported SHA-256 hashes of the published release assets:
+
+| Release asset | SHA-256 |
+| --- | --- |
+| `jax_model_inference_benchmark-0.2.0rc2-py3-none-any.whl` | `40b3c3870e760488b14c2121f60393680c33235b1d240408485f8aef97859a7d` |
+| `jax_model_inference_benchmark-0.2.0rc2.tar.gz` | `45bc14e91f9dafc7524e68e377dada93cbf80047370a463f69181b8c1de4d34e` |
+| `SHA256SUMS` | `60b77ac7f127837293b972f6e97918c8a5faf83d18c5820b7be06ee7f65fc899` |
+
+Do not compare the published rc2 checksums against files built from later commits. The [17 December package workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) successfully built and independently hashed its own wheel (`70504c673388deb80d933e1047851bb2877131520b0280cb1c04c3e902a64a51`) and source distribution (`e9d1a380314d7a1d526a1e09fdb7051ade340e2ff735ef69b3fbd42d5b68f305`). Their differences reflect separate build inputs; they are not proof of release tampering.
+
+The same workflow reports successful CPU container execution, high/critical Trivy gating, and GHCR publication. The downloaded Trivy JSON artifact dated 17 December 2026 lists **zero HIGH/CRITICAL findings in the scan's included inventories**, not zero possible vulnerabilities. The [CPU workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020147) generated a CycloneDX SBOM and a checksummed benchmark report.
+
+For a future release, build and audit at one fixed commit, verify the exact downloaded release bytes against their SHA-256 digests, and preserve immutable tag-to-artifact provenance. Do not replace historical release assets to make checksums match a later build.
 
 References: [pip secure installs](https://pip.pypa.io/en/stable/topics/secure-installs/), [JAX installation](https://docs.jax.dev/en/latest/installation.html), [JAX benchmarking](https://docs.jax.dev/en/latest/benchmarking.html).
 
-Release gate: successful CI for the release commit; inspect coverage and lock artifact. External GPU evidence is not an independent GPU run. This is a release proposal, not a published tag.
+Independent GPU experiments and external reviewer validation remain pending. This is an educational synthetic benchmark, not production model infrastructure.

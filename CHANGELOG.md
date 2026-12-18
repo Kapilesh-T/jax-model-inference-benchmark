@@ -5,10 +5,18 @@
 - Harden HTTP request framing and malformed JSON handling; add regression tests.
 - Commit Python 3.12 CPU dependency hashes and enforce locked installation in CI.
 - Add branch coverage, dependency auditing and artifact checksum verification.
-- Configure CycloneDX SBOM generation; execution verification pending.
+- Generate and verify CycloneDX SBOM and CI artifact checksums.
+- Reject empty and duplicate Chisel package manifests before generating scanner inventory.
 - Add contribution guidance and automated dependency update configuration.
 
-[Successful locked-dependency CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/49802585433). GPU measurements and independent reproduction remain pending. Publication requires successful release-candidate checks.
+[Latest CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020147) and [package/container checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) completed successfully on 17 December 2026, before these inventory regression changes. GPU measurements and independent reproduction remain pending. This section describes untagged ongoing development.
+
+## v0.2.0rc2 (published 17 December 2026)
+
+- Python wheel and source distribution are published from commit [2a08050](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/2a08050a520fa1903ebbbba3c884417768cca3e3).
+- The release assets are historical and differ from artifacts built at newer commits. Consult [release provenance](docs/RELEASE_0.2.0.md) before verifying their checksums.
+- No NVIDIA GPU speedup or independent review is claimed.
+
 
 ## v0.1.0 (released)
 
