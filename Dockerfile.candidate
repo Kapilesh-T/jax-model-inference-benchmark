@@ -1,0 +1,15 @@
+# Candidate conventional Debian Python runtime; only adopt if strict scan passes.
+FROM python:3.12-slim-trixie
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-runtime-lock.txt /tmp/requirements-runtime-lock.txt
+RUN python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/requirements-runtime-lock.txt \
+    && python -m pip check
+LABEL org.opencontainers.image.source="https://github.com/Kapilesh-T/jax-model-inference-benchmark"
+ENV JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp
+COPY benchmark.py /app/
+COPY jax_model_inference_benchmark/ /app/jax_model_inference_benchmark/
+USER 10001:10001
+WORKDIR /tmp
+ENTRYPOINT ["python", "/app/benchmark.py"]
