@@ -36,6 +36,8 @@ Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.
 
 ## GPU experiment
 
+[External NVIDIA benchmark data and analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are available for research context. Neither is a measured result for this repository; no GPU speedup is inferred from third-party training results.
+
 Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/en/latest/installation.html. Run with `JAX_PLATFORMS=cuda` to avoid silent CPU fallback. Record driver, GPU, package versions and raw reports. Do not reuse CPU dependency pins blindly for CUDA.
 
 ## Status
