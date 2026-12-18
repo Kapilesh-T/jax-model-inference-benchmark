@@ -23,7 +23,7 @@ jobs:
           import json, re, urllib.request
           from pathlib import Path
           versions = {"jax":"0.12.1", "jaxlib":"0.12.1", "numpy":"2.5.5",
-                      "pytest":"9.2.0", "ruff":"0.17.7", "pip-audit":"2.10.1", "tomli":"2.5.0"}
+                      "pytest":"9.2.0", "ruff":"0.17.7", "pip-audit":"2.10.1", "tomli":"2.5.0", "tomli-w":"1.2.0"}
           blocks = {}
           for package, version in versions.items():
               with urllib.request.urlopen(f"https://pypi.org/pypi/{package}/{version}/json", timeout=30) as response:
@@ -51,7 +51,7 @@ jobs:
                       output.append(line)
                   i += 1
               if name == "requirements-lock.txt":
-                  output.append(blocks["tomli"])
+                  output.extend(blocks[p] for p in ("tomli", "tomli-w"))
               path.write_text("\n".join(output) + "\n")
           PY
       - name: Install and test candidate with exact wheel hashes
