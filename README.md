@@ -16,11 +16,11 @@ Use Python 3.12 in a virtual environment.
 
 ```sh
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
-python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output results
+python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 200 --output results
 python -m pytest -q
 ```
 
-The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. CPU development dependencies are pinned in the committed hash-verified lockfile. Python distribution builds additionally use a [hash-locked build toolchain](requirements-build-lock.txt) with no build isolation; see [reproducibility instructions](docs/REPRODUCIBILITY.md).
+The benchmark separately records backend initialization, workload placement and compilation, plus median, p95, interquartile range (IQR), throughput, raw samples and environment metadata. Repeat in fresh processes to assess run-to-run variability; a single CI run is not a controlled comparison. CPU development dependencies are pinned in the committed hash-verified lockfile. Python distribution builds additionally use a [hash-locked build toolchain](requirements-build-lock.txt) with no build isolation; see [reproducibility instructions](docs/REPRODUCIBILITY.md).
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
@@ -28,7 +28,7 @@ The benchmark records compilation, device transfer, median and p95 warm latency,
 
 The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc2) contains experimental CPU-validated Python distributions. Its release tag points to commit [2a08050](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/2a08050a520fa1903ebbbba3c884417768cca3e3), **not** to the current main-branch image/build. The later [package CI run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) produced separate artifacts whose SHA-256 digests differ from the prerelease assets. Do not interchange their checksums or claim that rc2 contains later commits. CPU wheel installation was tested in CI; independent reproduction and GPU validation remain pending. See [release provenance](docs/RELEASE_0.2.0.md).
 
-The next release candidate uses version `0.2.0rc3` and is published automatically only if both the container security/publishing gates and Python package checks pass. Its workflow verifies the bytes downloaded from the GitHub release against the published checksums. A tag should not be considered published until it exists in [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases).
+The [v0.2.0rc3 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc3) was published on 18 December 2026 for commit [3b2e813](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/3b2e813df0e2450f84625937c520159047d4e20c). Its [package workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432708) verified the downloaded release checksums and GHCR digest. Later main-branch changes are not included in the historical rc3 wheel. No signed build attestation or GPU experiment is implied.
 
 ## Local serving demo
 
