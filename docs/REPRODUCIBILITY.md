@@ -1,3 +1,29 @@
-# Reproducing experiments
+# Reproducing the CPU benchmark and Python distribution
 
-Use Python 3.12 and the CPU benchmark artifact from the selected successful CI run. It includes raw JSON, CSV and environment-lock.txt (pip freeze). Install the exported versions in a clean matching Linux environment and repeat the workload. This is a platform-specific environment snapshot, not a hash-verified cross-platform lock. Record CPU model, thread settings and variability across fresh processes. External GPU evidence is not an independent measurement.
+The Python and package workflows use **Python 3.12 on Ubuntu Linux**. To run locally in a disposable virtual environment:
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
+python -m pip check
+python -m pytest -q
+python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output results
+```
+
+To build the **same version of the build toolchain used by CI**, run:
+
+```sh
+python -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-build-lock.txt
+python -m pip check
+python -m build --no-isolation
+(cd dist && sha256sum *.whl *.tar.gz)
+```
+
+The separate build lock pins `build`, `pyproject-hooks`, `setuptools` and `wheel` by PyPI SHA-256 hash. Runtime and test dependencies (including `packaging`) are independently pinned by `requirements-lock.txt`. `--no-isolation` prevents the build frontend from implicitly downloading newer build dependencies. This constrains but does not fully reproduce the runner OS, Python patch release or timestamps.
+
+Choose a successful [CPU Actions run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) and download its `cpu-benchmark` artifact. Verify `SHA256SUMS` against the downloaded `benchmark.json`, `benchmark.csv`, `coverage.xml`, `sbom.cdx.json`, and environment lock. Record CPU model, thread settings, exact installed versions and run-to-run variability. CI shared-runner timing is not a controlled hardware comparison.
+
+The container build still uses mutable, security-updated Ubuntu/Canonical base tags and packages from the build-time apt repository. The GHCR publication workflow records the **exact published manifest digest** in a `ghcr-image-provenance` artifact and checks the digest against the remote registry. To inspect a published image, use the recorded commit tag or its `sha256` digest; rebuilding from the same source may produce different bytes. The Python prerelease workflow must pass container, package, and GHCR gates before publishing; it downloads its own published assets and validates their SHA-256 checksums.
+
+Independent GPU measurements and external technical review have **not** been performed.

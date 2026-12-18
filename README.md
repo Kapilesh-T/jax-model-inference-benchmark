@@ -20,13 +20,15 @@ python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 20 --output 
 python -m pytest -q
 ```
 
-The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. CPU development dependencies are pinned in the committed hash-verified lockfile.
+The benchmark records compilation, device transfer, median and p95 warm latency, throughput, raw samples and environment metadata. CPU development dependencies are pinned in the committed hash-verified lockfile. Python distribution builds additionally use a [hash-locked build toolchain](requirements-build-lock.txt) with no build isolation; see [reproducibility instructions](docs/REPRODUCIBILITY.md).
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
 ## Experimental wheel
 
 The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc2) contains experimental CPU-validated Python distributions. Its release tag points to commit [2a08050](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/2a08050a520fa1903ebbbba3c884417768cca3e3), **not** to the current main-branch image/build. The later [package CI run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) produced separate artifacts whose SHA-256 digests differ from the prerelease assets. Do not interchange their checksums or claim that rc2 contains later commits. CPU wheel installation was tested in CI; independent reproduction and GPU validation remain pending. See [release provenance](docs/RELEASE_0.2.0.md).
+
+The next release candidate uses version `0.2.0rc3` and is published automatically only if both the container security/publishing gates and Python package checks pass. Its workflow verifies the bytes downloaded from the GitHub release against the published checksums. A tag should not be considered published until it exists in [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases).
 
 ## Local serving demo
 

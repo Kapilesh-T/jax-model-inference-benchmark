@@ -1,5 +1,13 @@
 # v0.2.0 release preparation and prerelease provenance
 
+## Next prerelease: v0.2.0rc3
+
+The tagged Python distribution is published only after CPU package validation, hash-locked build-tool installation, successful high/critical container vulnerability gates, and GHCR publication. The workflow then downloads GitHub release assets and validates their SHA-256 checksums. It separately verifies the registry-reported GHCR image digest and uploads a `ghcr-image-provenance` artifact. Inspect the actual [releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) and [package CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml) before claiming that rc3 passed or was published.
+
+Build inputs remain partially platform-dependent: Ubuntu base images, apt packages, and Python patch versions are not fixed by a reproducible image recipe. Pinning build wheels does not make the entire container deterministic. External GPU results and independent review are excluded.
+
+## Historical prerelease: v0.2.0rc2
+
 The [v0.2.0rc2 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc2) was published on 17 December 2026 from tag/commit `2a08050a520fa1903ebbbba3c884417768cca3e3`. It is **not** a release of the later main-branch commit `c083f456955403cef20dcef0a5a47ccc96ae4ba9`.
 
 GitHub-reported SHA-256 hashes of the published release assets:

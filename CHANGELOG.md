@@ -2,6 +2,11 @@
 
 ## v0.2.0 (unreleased)
 
+- Pin Python package build frontend/backend wheels by PyPI SHA-256 and build without network dependency resolution.
+- Gate future Python prereleases on successful package, container and GHCR publication checks.
+- Download published release assets and verify their SHA-256 checksums; record and verify GHCR image digests.
+- Prepare experimental `v0.2.0rc3` without claiming independent GPU results.
+
 - Harden HTTP request framing and malformed JSON handling; add regression tests.
 - Commit Python 3.12 CPU dependency hashes and enforce locked installation in CI.
 - Add branch coverage, dependency auditing and artifact checksum verification.

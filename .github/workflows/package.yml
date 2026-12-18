@@ -27,10 +27,14 @@ jobs:
           python -m ruff check .
           python -m pytest -q
           python -m pip_audit --local
-      - name: Build wheel and source distribution
+      - name: Install and audit hash-locked Python build tools
         run: |
-          python -m pip install build==1.2.2.post1
-          python -m build
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-build-lock.txt
+          python -m pip check
+          python -m pip_audit --local
+      - name: Build wheel and source distribution without implicit dependency downloads
+        run: |
+          python -m build --no-isolation
       - name: Validate installed wheel outside source tree
         run: |
           python -m pip install --no-deps dist/*.whl
@@ -106,25 +110,35 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag jax-benchmark:ci "$image"
-          docker push "$image"
+          docker push "$image" | tee "$RUNNER_TEMP/ghcr-push.log"
+          digest="$(sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}) size:.*$/\1/p' "$RUNNER_TEMP/ghcr-push.log" | tail -n 1)"
+          test -n "$digest"
+          docker buildx imagetools inspect "$image" | grep -F "Digest: $digest"
+          printf '{"image":"%s","digest":"%s","commit":"%s"}\n' "$image" "$digest" "$GITHUB_SHA" > ghcr-publication.json
+          printf 'Verified GHCR image: `%s@%s`\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
           docker logout ghcr.io
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ghcr-image-provenance
+          path: ghcr-publication.json
+          if-no-files-found: error
   release-python:
-    # Python RC publication is independent of the container security gate.
+    # Publish Python prerelease only after package checks and GHCR image gate pass.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    needs: package
+    needs: [package, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     concurrency:
-      group: python-release-0.2.0rc2
+      group: python-prerelease-publication
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: validated-wheel
           path: dist
-      - name: Publish validated Python prerelease once
+      - name: Publish and verify SHA-256 of downloaded prerelease assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -132,10 +146,23 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS
-          test -f jax_model_inference_benchmark-0.2.0rc2-py3-none-any.whl
-          test -f jax_model_inference_benchmark-0.2.0rc2.tar.gz
-          if gh release view v0.2.0rc2 >/dev/null 2>&1; then
-            echo 'Prerelease already exists; refusing to replace it.'
-            exit 0
+          version="$(python -c 'import tomllib; print(tomllib.load(open("../pyproject.toml", "rb"))["project"]["version"])')"
+          case "$version" in *rc*) ;; *) echo 'Not a release candidate'; exit 1 ;; esac
+          tag="v${version}"
+          wheel="jax_model_inference_benchmark-${version}-py3-none-any.whl"
+          source="jax_model_inference_benchmark-${version}.tar.gz"
+          test -f "$wheel"
+          test -f "$source"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            existing="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')"
+            if [ "$existing" != "$GITHUB_SHA" ]; then
+              echo "Existing $tag belongs to $existing; historical release is immutable. Bump version before a new release."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "JAX Benchmark $tag" --notes "CPU-validated educational Python prerelease. Container scan and GHCR publication also succeeded for the release commit. Experimental synthetic model only; no independent GPU or external-review claims." "$wheel" "$source" SHA256SUMS
           fi
-          gh release create v0.2.0rc2 --target "$GITHUB_SHA" --prerelease --title "JAX Benchmark v0.2.0rc2" --notes "CPU-validated experimental Python distribution with SHA-256 checksums. No independent GPU result or container security claim." jax_model_inference_benchmark-0.2.0rc2-py3-none-any.whl jax_model_inference_benchmark-0.2.0rc2.tar.gz SHA256SUMS
+          mkdir -p "$RUNNER_TEMP/release-verify"
+          gh release download "$tag" --dir "$RUNNER_TEMP/release-verify" --pattern '*.whl' --pattern '*.tar.gz' --pattern 'SHA256SUMS'
+          (cd "$RUNNER_TEMP/release-verify" && sha256sum -c SHA256SUMS)
+          echo "Verified downloaded prerelease $tag at commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
