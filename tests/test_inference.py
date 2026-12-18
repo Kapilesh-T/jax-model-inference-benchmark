@@ -8,7 +8,7 @@ from benchmark import benchmark, prepare_device_args
 from inference import inference
 
 
-@pytest.mark.parametrize("shape", [(1, 2, 1), (4, 8, 3), (2, 1, 4), (128, 256, 128)])
+@pytest.mark.parametrize("shape", [(1, 2, 1), (4, 8, 3), (2, 1, 4)])
 def test_equivalence(shape):
     batch, width, outputs = shape
     rng = np.random.default_rng(42)
@@ -61,3 +61,27 @@ def test_device_initialization_is_timed_separately(monkeypatch):
     assert events == ["devices", (1,), (2, 2)]
     assert init_ms == pytest.approx(12.0)
     assert transfer_ms == pytest.approx(0.3)
+
+
+def test_default_shape_fp32_accuracy():
+    # Dot products accumulate many rounded terms. The classical gamma_n
+    # forward-error bound assumes round-to-nearest FP32 arithmetic, normal
+    # finite inputs, and no reduced-precision multiply (e.g. TF32).
+    # Explicit high precision makes that policy part of this test.
+    rng = np.random.default_rng(42)
+    x = rng.standard_normal((128, 256)).astype(np.float32)
+    w = rng.standard_normal((256, 128)).astype(np.float32)
+    bias = rng.standard_normal(128).astype(np.float32)
+    x64, w64, b64 = (a.astype(np.float64) for a in (x, w, bias))
+    reference = x64 @ w64 + b64
+    u = np.finfo(np.float32).eps / 2
+    n = 2 * x.shape[1] + 1
+    gamma = n * u / (1 - n * u)
+    error_bound = gamma * (np.abs(x64) @ np.abs(w64) + np.abs(b64))
+    with jax.default_matmul_precision("highest"):
+        device_args = tuple(jnp.asarray(a) for a in (x, w, bias))
+        for fn in (inference, jax.jit(inference)):
+            result = np.asarray(fn(*device_args), dtype=np.float64)
+            assert np.isfinite(result).all()
+            assert np.all(np.abs(result - reference) <= error_bound)
+            np.testing.assert_allclose(result, reference, rtol=1e-3, atol=1e-3)

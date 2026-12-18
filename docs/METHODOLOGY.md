@@ -15,3 +15,7 @@ done
 ```
 
 Report the median and min/max (or IQR) of the five run medians for each backend. Do not pick only the fastest result. Keep software versions and hardware fixed, document whether CPU thread counts and GPU clocks were controlled, and do not mix different devices. No fresh-process experiment is claimed merely by documenting this procedure.
+
+## Default-shape correctness check
+
+The larger regression case uses a float64 reference for a float32 matrix product and bias add. It retains the original strict small-shape tests. In highest JAX matmul precision, a conservative round-to-nearest forward-error bound is gamma_n times (abs(x) @ abs(w) + abs(b)), where n = 2K + 1 and gamma_n = n*u/(1-n*u), with u = float32 machine epsilon / 2. The test also enforces the benchmark's existing 1e-3 absolute/relative agreement threshold. This bound assumes ordinary FP32 arithmetic and finite normal inputs; it does not establish reduced-precision GPU accuracy.
