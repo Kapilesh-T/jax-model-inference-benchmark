@@ -1,6 +1,15 @@
 # Changelog
 
-## v0.2.0 (unreleased)
+## Unreleased (after v0.2.0rc3)
+
+- Separate backend initialization from workload placement; report repeat count and within-run IQR.
+- Increase default warm samples to 200 and document fresh-process repetitions.
+- Add HTTP nonfinite/invalid-UTF-8 and default-shape regression cases, a coverage gate, and version-independent prerelease metadata validation.
+- Record attributed NVIDIA reference data separately from measured CPU results.
+
+## v0.2.0rc3 (published 18 December 2026)
+
+Published from commit [3b2e813](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/3b2e813df0e2450f84625937c520159047d4e20c). [CPU checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432748) and [package checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432708) succeeded for that commit.
 
 - Pin Python package build frontend/backend wheels by PyPI SHA-256 and build without network dependency resolution.
 - Gate future Python prereleases on successful package, container and GHCR publication checks.
@@ -14,7 +23,7 @@
 - Reject empty and duplicate Chisel package manifests before generating scanner inventory.
 - Add contribution guidance and automated dependency update configuration.
 
-[Latest CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020147) and [package/container checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) completed successfully on 17 December 2026, before these inventory regression changes. GPU measurements and independent reproduction remain pending. This section describes untagged ongoing development.
+[Latest CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020147) and [package/container checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50002020151) completed successfully on 17 December 2026, before these inventory regression changes. GPU measurements and independent reproduction remain pending. That 17 December evidence predates the published rc3 commit above.
 
 ## v0.2.0rc2 (published 17 December 2026)
 

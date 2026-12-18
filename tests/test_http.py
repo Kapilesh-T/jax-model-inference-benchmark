@@ -23,6 +23,9 @@ def server():
 @pytest.mark.parametrize("path,body,content_type,status", [
     ("/predict", "[1,1,1,1,1,1,1,1]", "application/json", 200),
     ("/predict", "[]", "application/json", 400),
+    ("/predict", "[NaN,0,0,0,0,0,0,0]", "application/json", 400),
+    ("/predict", "[Infinity,0,0,0,0,0,0,0]", "application/json", 400),
+    ("/predict", b"\xff", "application/json", 400),
     ("/predict", "{", "application/json", 400),
     ("/predict", "x" * 4097, "application/json", 413),
     ("/predict", "[]", "text/plain", 415),

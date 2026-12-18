@@ -1,8 +1,18 @@
 # v0.2.0 release preparation and prerelease provenance
 
-## Next prerelease: v0.2.0rc3
+## Published prerelease: v0.2.0rc3
 
-The tagged Python distribution is published only after CPU package validation, hash-locked build-tool installation, successful high/critical container vulnerability gates, and GHCR publication. The workflow then downloads GitHub release assets and validates their SHA-256 checksums. It separately verifies the registry-reported GHCR image digest and uploads a `ghcr-image-provenance` artifact. Inspect the actual [releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) and [package CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml) before claiming that rc3 passed or was published.
+[v0.2.0rc3](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc3) was published on 18 December 2026 at commit `3b2e813df0e2450f84625937c520159047d4e20c`. The [package run 50233432708](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50233432708) successfully validated the wheel, container and registry digest, and re-downloaded the release assets for checksum validation.
+
+| Published asset | GitHub SHA-256 |
+| --- | --- |
+| Wheel | `7592da554b74f4a9af838be41740eb247a92db034d49108b4b059db92e5c9aa2` |
+| Source distribution | `1563ce5e0bec237900d77920f216d0c44d1005cadf82d4b1dddb8f8a8d26ec11` |
+| SHA256SUMS | `2590011741d1fb60862532a18c5d1cb1cc6120868037de4befda8c0c68088602` |
+
+The registry-reported commit-tagged GHCR digest was `sha256:603cafcec66e046d149acc9663bb0764dd82debf1a33e5d3f9eb63193db7e411`. These are historical assets, not builds of later main commits. Checksums and digest validation are not cryptographic signer identity or an independent security certification.
+
+The tagged Python distribution is published only after CPU package validation, hash-locked build-tool installation, successful high/critical container vulnerability gates, and GHCR publication. The workflow then downloads GitHub release assets and validates their SHA-256 checksums. It separately verifies the registry-reported GHCR image digest and uploads a `ghcr-image-provenance` artifact. Inspect [releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) and [package CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml) for subsequent publication evidence.
 
 Build inputs remain partially platform-dependent: Ubuntu base images, apt packages, and Python patch versions are not fixed by a reproducible image recipe. Pinning build wheels does not make the entire container deterministic. External GPU results and independent review are excluded.
 
