@@ -4,7 +4,11 @@
 
 [Threat model](docs/THREAT_MODEL.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [External GPU evidence](docs/EXTERNAL_GPU_EVIDENCE.md)
 
-AI-assisted educational project aligned with the Google Developers × NVIDIA learning badge **Scale and Serve JAX Models on NVIDIA GPUs**.
+- Educational, AI-assisted comparison of NumPy, eager JAX and JIT on a synthetic dense layer.
+- CPU-only measured results; deterministic inputs, independent float64 accuracy reference and synchronized latency.
+- Linux CI records repeated runs with matched single-logical-CPU affinity; timings are exploratory, not a universal speedup.
+- Includes a loopback-only HTTP demo, tests, locked dependencies and experimental packaging.
+- No trained model, GPU measurement or adversarial-ML research is claimed.
 
 ## Architecture
 
@@ -12,7 +16,7 @@ Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 refere
 
 ## Quick start
 
-Use Python 3.12 in a virtual environment.
+Use Python 3.12 in a virtual environment. The package intentionally supports only Python 3.12 (the pinned, tested dependency stack); other versions are not validated.
 
 ```sh
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
@@ -26,7 +30,7 @@ The benchmark separately records backend initialization, workload placement and 
 
 ## Published prerelease
 
-The [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is a CPU-validated educational package. The [package and container CI run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011818) passed checksum, container and provenance checks for the released commit. See [release provenance](docs/RELEASE_0.2.0.md) and [measured CPU results](docs/CPU_RESULTS.md). Changes on main may be newer than the released wheel; no GPU speedup or production readiness is claimed.
+The [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is a CPU-validated educational package. See [release provenance](docs/RELEASE_0.2.0.md) for CI and checksum evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations and historical data. Changes on main may be newer than the released wheel; no GPU speedup or production readiness is claimed.
 
 ## Local serving demo
 
