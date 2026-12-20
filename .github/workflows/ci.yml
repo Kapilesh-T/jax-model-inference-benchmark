@@ -22,10 +22,13 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
           python -m pip check
       - run: python -m ruff check .
+      - run: python -m mypy --strict jax_model_inference_benchmark
       - run: pytest --collect-only -q
       - run: python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
       - run: python -m coverage report --fail-under=90
       - run: mkdir -p results && python -m coverage xml -o results/coverage.xml
+      - name: Reproduce trained-model robustness metrics
+        run: bash scripts/repro.sh --ci
       - name: Repeat CPU benchmark in five fresh processes
         env:
           OPENBLAS_NUM_THREADS: '1'

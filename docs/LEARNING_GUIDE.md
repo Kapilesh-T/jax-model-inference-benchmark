@@ -9,3 +9,7 @@
 7. Explain serving input validation and resource limits.
 
 Record your own observations and commits. AI-assisted starter code is not evidence of independent mastery.
+
+## Roadmap learning work (not completed by AI-assisted implementation)
+
+Explain the train/test separation, logits, cross-entropy, gradient descent, the difference between a model's parameters and inputs, FGSM vs. PGD, and why epsilon zero must match clean accuracy. Rerun the experiment on your own machine and write your own observations. A mentor should assess a live walkthrough. Do not present AI-generated notes as independent authorship. Model extraction, training-data poisoning, LLM evaluation and adversarial training remain separate exercises.

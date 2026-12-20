@@ -5,6 +5,8 @@ import socket
 import threading
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from collections.abc import Callable
+from typing import cast
 
 import jax
 import numpy as np
@@ -20,13 +22,13 @@ REQUEST_TIMEOUT = 5.0
 
 
 @lru_cache(maxsize=1)
-def model():
+def model() -> tuple[Callable[..., jax.Array], jax.Array, jax.Array]:
     weights = jax.device_put(np.ones((WIDTH, 2), dtype=np.float32))
     bias = jax.device_put(np.zeros(2, dtype=np.float32))
     return jax.jit(inference), weights, bias
 
 
-def predict(values):
+def predict(values: object) -> list[float]:
     if not isinstance(values, list) or len(values) != WIDTH:
         raise ValueError("Expected eight numeric values")
     if any(type(v) not in (int, float) or abs(v) > 10000 for v in values):
@@ -35,17 +37,17 @@ def predict(values):
     if not np.isfinite(x).all():
         raise ValueError("Nonfinite input")
     compiled, weights, bias = model()
-    return np.asarray(compiled(jax.device_put(x), weights, bias)).tolist()
+    return cast(list[float], np.asarray(compiled(jax.device_put(x), weights, bias)).tolist())
 
 
 class BoundedHTTPServer(ThreadingHTTPServer):
     """Reject excess connections instead of spawning unlimited threads."""
 
-    def __init__(self, address, handler, max_workers=MAX_WORKERS):
+    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], max_workers: int = MAX_WORKERS) -> None:
         self.slots = threading.BoundedSemaphore(max_workers)
         super().__init__(address, handler)
 
-    def process_request(self, request, client_address):
+    def process_request(self, request: socket.socket | tuple[bytes, socket.socket], client_address: tuple[str, int]) -> None:
         if not self.slots.acquire(blocking=False):
             self.shutdown_request(request)
             return
@@ -55,7 +57,7 @@ class BoundedHTTPServer(ThreadingHTTPServer):
             self.slots.release()
             raise
 
-    def process_request_thread(self, request, client_address):
+    def process_request_thread(self, request: socket.socket | tuple[bytes, socket.socket], client_address: tuple[str, int]) -> None:
         try:
             super().process_request_thread(request, client_address)
         finally:
@@ -65,7 +67,7 @@ class BoundedHTTPServer(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     request_timeout = REQUEST_TIMEOUT
 
-    def handle(self):
+    def handle(self) -> None:
         # A timer shuts down socket I/O even if bytes keep arriving before
         # the inactivity timeout. It cannot interrupt native JAX compute.
         timer = threading.Timer(self.request_timeout, self.expire_connection)
@@ -79,18 +81,18 @@ class Handler(BaseHTTPRequestHandler):
             timer.cancel()
             timer.join()
 
-    def expire_connection(self):
+    def expire_connection(self) -> None:
         try:
             self.request.shutdown(socket.SHUT_RDWR)
         except OSError:
             pass  # socket already closed
 
-    def setup(self):
+    def setup(self) -> None:
         self.request.settimeout(self.request_timeout)
         super().setup()
 
-    def do_POST(self):
-        port = self.server.server_port
+    def do_POST(self) -> None:
+        port = cast(ThreadingHTTPServer, self.server).server_port
         local_hosts = {"localhost", "127.0.0.1", f"localhost:{port}", f"127.0.0.1:{port}"}
         hosts = self.headers.get_all("Host", [])
         if len(hosts) != 1 or hosts[0].strip().lower() not in local_hosts:
@@ -137,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def main():
+def main() -> None:
     # Warm the small model before accepting concurrent requests.
     predict([0] * WIDTH)
     with BoundedHTTPServer(("127.0.0.1", 8000), Handler) as server:

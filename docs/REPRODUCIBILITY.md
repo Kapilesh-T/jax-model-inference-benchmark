@@ -32,3 +32,9 @@ Independent GPU measurements and external technical review have **not** been per
 ## Container alternative evaluated
 
 A conventional `python:3.12-slim-trixie` build with apt security upgrades and the same runtime lock passed its smoke test but failed [the strict Trivy gate](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50241617780): 49 HIGH findings, none with a fixed version in the report. Downloaded scan artifact ID 17202435877, SHA-256 `d95b5379621128f58083d6cf3db0e2bf3daa12487e850a17d13000231503b414`. The simpler candidate was not merged. Retain the tested, digest-pinned Chisel runtime rather than waive vulnerability findings. Apt package updates and scanner databases remain time-dependent.
+
+## Trained-model experiment
+
+On Linux x86_64 with Python 3.12, run `bash scripts/repro.sh` from the repository root. This creates a virtual environment, installs the committed hash-locked development dependencies, runs lint, strict package type checking, tests, coverage, a CPU benchmark, training and the full robustness experiment. It fails if per-seed measured accuracy differs by more than 0.02 absolute from the recorded reference or if epsilon-zero differs from clean accuracy. Benchmark latency is not a golden value. Development additions are pinned to verified Linux x86_64 wheel hashes; other platforms need a separately verified lock. The runtime lock is unchanged.
+
+The CI mode uses dependencies already installed in the fresh Ubuntu runner; it skips duplicate coverage execution. This is not proof of independent reproduction or identical behavior on different hardware.

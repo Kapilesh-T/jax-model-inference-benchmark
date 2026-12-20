@@ -1,0 +1,7 @@
+# Container scope and rationale
+
+The container is retained as a secondary demonstration of reproducible packaging and defensive software supply-chain engineering, not as evidence of ML depth. The official Ubuntu Python runtime is assembled in a scratch stage so the unused Pebble binary is absent from the final image, not merely deleted in a later layer. The Chisel manifest-derived scanner inventory supplies the scanner with exact package metadata, including the added native dependency.
+
+The previous v0.2.0 [container job](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50601503544/job/156137272808) passed the isolated CPU smoke test and the high/critical vulnerability gate and exported a complete scan report. The logs show the Pebble-removal stage and scan of Ubuntu and Python inventories. This is evidence for that earlier build, not a promise of zero vulnerabilities or an independent comparison to a simpler image. See current package CI for revalidation.
+
+The builder uses apt upgrade intentionally to pick up fixes before extracting native libraries. This trades bit-for-bit reproducibility for patch availability; upstream apt contents can change. The runtime image is pinned, and Python runtime dependencies are hash-locked. The new research tooling is dev-only and does not add scikit-learn or Hypothesis to the serving image. Revisiting the container is lower priority than learning model security.

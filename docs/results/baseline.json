@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "epochs": 160,
+  "train_n": 1437,
+  "test_n": 360,
+  "clean_accuracy": 0.9305555820465088,
+  "train_accuracy": 0.9491997361183167,
+  "python": "3.12.16",
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.10.0",
+  "backend": "cpu"
+}
