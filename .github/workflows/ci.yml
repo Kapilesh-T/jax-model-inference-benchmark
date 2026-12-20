@@ -22,10 +22,13 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
           python -m pip check
       - run: python -m ruff check .
+      - run: python -m mypy --strict jax_model_inference_benchmark
       - run: pytest --collect-only -q
       - run: python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
-      - run: python -m coverage report --fail-under=90
+      - run: python -m coverage report --fail-under=94
       - run: mkdir -p results && python -m coverage xml -o results/coverage.xml
+      - name: Reproduce trained-model robustness metrics
+        run: bash scripts/repro.sh --ci
       - name: Repeat CPU benchmark in five fresh processes
         env:
           OPENBLAS_NUM_THREADS: '1'
@@ -83,3 +86,18 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
       - run: python -m pip_audit --local
+  fresh-container-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run one-command reproduction in a clean Ubuntu container
+        run: |
+          docker run --rm --mount "type=bind,source=$PWD,target=/source,readonly" \
+            ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 \
+            bash -ec 'apt-get update && apt-get install -y --no-install-recommends python3.12 python3.12-venv ca-certificates util-linux
+              cp -a /source /tmp/repro
+              cd /tmp/repro
+              bash scripts/repro.sh'

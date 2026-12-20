@@ -1,3 +1,6 @@
 include benchmark.py inference.py serve.py requirements*.txt
 recursive-include scripts *.py
 recursive-include tests *.py
+
+include scripts/repro.sh
+recursive-include docs *.md *.json *.svg

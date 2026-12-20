@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.0 — offline learning experiments
+
+- Add a small seeded JAX digits classifier, offline FGSM and PGD robustness evaluation, and array-only checksummed model artifacts.
+- Add generated HTTP validation cases, strict package type checking, extended lint and a one-command reproduction script.
+- Keep the serving model synthetic, CPU-only benchmark claims scoped, and research dependencies development-only.
+
 ## v0.2.0 — CPU educational release
 
 - Correct local HTTP security scope and release documentation.

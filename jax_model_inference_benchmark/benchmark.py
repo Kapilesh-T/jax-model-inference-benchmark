@@ -6,6 +6,9 @@ import os
 import platform
 import time
 from pathlib import Path
+from collections.abc import Callable
+from typing import Any, TypedDict, TypeVar
+from numpy.typing import NDArray
 
 import jax
 import numpy as np
@@ -13,13 +16,29 @@ import numpy as np
 from .inference import inference
 
 
-def synchronize(value):
+ValueT = TypeVar("ValueT")
+FloatArray = NDArray[np.float32]
+
+
+class Measurements(TypedDict):
+    median_ms: float
+    p95_ms: float
+    iqr_ms: float
+    samples_ms: list[float]
+
+
+class ResultRow(Measurements):
+    backend: str
+    rows_per_second: float
+
+
+def synchronize(value: ValueT) -> ValueT:
     if hasattr(value, "block_until_ready"):
         value.block_until_ready()
     return value
 
 
-def measure(fn, args, repeats):
+def measure(fn: Callable[..., object], args: tuple[object, ...], repeats: int) -> Measurements:
     synchronize(fn(*args))
     samples = []
     for _ in range(repeats):
@@ -32,7 +51,7 @@ def measure(fn, args, repeats):
             "samples_ms": samples}
 
 
-def prepare_device_args(args):
+def prepare_device_args(args: tuple[FloatArray, ...]) -> tuple[tuple[jax.Array, ...], list[str], float, float]:
     """Initialize the backend before timing workload placement."""
     start = time.perf_counter()
     devices = [str(device) for device in jax.devices()]
@@ -44,7 +63,7 @@ def prepare_device_args(args):
     return device_args, devices, init_ms, transfer_ms
 
 
-def environment_metadata():
+def environment_metadata() -> dict[str, object]:
     """Record CPU availability and thread-related environment, not thread counts."""
     affinity = (sorted(os.sched_getaffinity(0))
                 if hasattr(os, "sched_getaffinity") else None)
@@ -63,7 +82,7 @@ def environment_metadata():
     }
 
 
-def benchmark(batch=128, width=256, outputs=128, repeats=200):
+def benchmark(batch: int = 128, width: int = 256, outputs: int = 128, repeats: int = 200) -> dict[str, Any]:
     if not all(1 <= v <= 2048 for v in (batch, width, outputs)):
         raise ValueError("Dimensions must be between 1 and 2048")
     if not 1 <= repeats <= 1000:
@@ -79,10 +98,13 @@ def benchmark(batch=128, width=256, outputs=128, repeats=200):
     # Independent float64 reference, outside all timed regions.
     x64, w64, b64 = (a.astype(np.float64) for a in args)
     expected = x64 @ w64 + b64
-    rows = []
-    for name, fn, inputs in [("numpy", inference, args),
-                             ("jax_eager", inference, device_args),
-                             ("jax_jit", compiled, device_args)]:
+    rows: list[ResultRow] = []
+    backends: list[tuple[str, Callable[..., Any], tuple[Any, ...]]] = [
+        ("numpy", inference, args),
+        ("jax_eager", inference, device_args),
+        ("jax_jit", compiled, device_args),
+    ]
+    for name, fn, inputs in backends:
         with jax.default_matmul_precision("highest"):
             np.testing.assert_allclose(np.asarray(fn(*inputs)), expected,
                                        rtol=1e-3, atol=1e-3)
@@ -98,7 +120,7 @@ def benchmark(batch=128, width=256, outputs=128, repeats=200):
             "transfer_ms": transfer, "compile_ms": compile_ms, "results": rows}
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name, default in [("batch", 128), ("width", 256), ("outputs", 128),
                           ("repeats", 200)]:

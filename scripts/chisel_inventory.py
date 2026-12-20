@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def command(*args: str) -> str:
-    return subprocess.check_output(args, text=True)
+    return subprocess.check_output(args, text=True)  # noqa: S603 -- fixed dpkg commands, no shell
 
 
 def fields(record: str) -> dict[str, str]:

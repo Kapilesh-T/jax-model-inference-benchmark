@@ -1,14 +1,12 @@
 # JAX Model Inference Benchmark
 
-[![CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Kapilesh-T/jax-model-inference-benchmark)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases)
+An educational CPU inference benchmark plus an offline, small JAX digits classifier and bounded robustness experiment.
 
-[Threat model](docs/THREAT_MODEL.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [External GPU evidence](docs/EXTERNAL_GPU_EVIDENCE.md)
+**What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation, and measured model robustness on a toy dataset.
 
-- Educational, AI-assisted comparison of NumPy, eager JAX and JIT on a synthetic dense layer.
-- CPU-only measured results; deterministic inputs, independent float64 accuracy reference and synchronized latency.
-- Linux CI records repeated runs with matched single-logical-CPU affinity; timings are exploratory, not a universal speedup.
-- Includes a loopback-only HTTP demo, tests, locked dependencies and experimental packaging.
-- No trained model, GPU measurement or adversarial-ML research is claimed.
+**What this does not demonstrate:** a universal JIT speedup, GPU performance, production security or independent research.
+
+[CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md)
 
 ## Architecture
 
@@ -16,7 +14,7 @@ Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 refere
 
 ## Quick start
 
-Use Python 3.12 in a virtual environment. The package intentionally supports only Python 3.12 (the pinned, tested dependency stack); other versions are not validated.
+Use Python 3.12 in a virtual environment on Linux x86_64 for the full development suite. The package intentionally supports only Python 3.12 (the pinned, tested dependency stack); other versions are not validated.
 
 ```sh
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
@@ -28,12 +26,18 @@ The benchmark separately records backend initialization, workload placement and 
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
+## Offline ML security experiment
+
+`bash scripts/repro.sh` runs the locked CPU tests, trains the small classifier and reproduces the bounded adversarial evaluation. See [experiment scope and results](docs/ROBUSTNESS.md), [threat model](docs/THREAT_MODEL.md), and [container rationale](docs/CONTAINER_DECISION.md). The HTTP demo remains synthetic; its serving behavior is not a trained-model deployment.
+
+The top-level Python wrappers retain existing source-tree CLI/import compatibility and contain no duplicate implementations; installed consumers use the package modules. Strict mypy and additional Ruff security/bugbear rules check the package and source tree.
+
 ## Source and releases
 
 - [Latest main source ZIP](https://github.com/Kapilesh-T/jax-model-inference-benchmark/archive/refs/heads/main.zip): complete repository for source-code review.
 - [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest): versioned Python wheel, source distribution and SHA-256 checksums.
 
-Version 0.2.0 incorporates the post-rc5 regression fixes and matched single-logical-CPU benchmark methodology. The earlier [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is historical. See [release provenance](docs/RELEASE_0.2.0.md) for evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations. A numbered educational release is not a production-readiness or GPU-speedup claim.
+The historical version 0.2.0 incorporates the post-rc5 regression fixes and matched single-logical-CPU benchmark methodology. The earlier [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is historical. See [release provenance](docs/RELEASE_0.2.0.md) for evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations. A numbered educational release is not a production-readiness or GPU-speedup claim.
 
 ## Local serving demo
 
@@ -47,7 +51,7 @@ Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/
 
 ## Status
 
-CPU smoke tests and experimental artifacts are tracked in Actions. NVIDIA GPU measurements, controlled comparisons and independent learner validation are pending. No GPU speedup is claimed. This is a synthetic dense layer, not a trained production model.
+CPU smoke tests and experiment artifacts are tracked in Actions. NVIDIA GPU measurements and independent learner validation remain pending. No GPU speedup is claimed.
 
 ## Disclosure
 

@@ -183,3 +183,25 @@ def test_missing_or_duplicate_host(server, headers):
         assert b"Expected local Host" in response.read()
     finally:
         conn.close()
+
+
+def test_worker_slot_released_if_dispatch_fails(monkeypatch):
+    from http.server import ThreadingHTTPServer
+
+    def fail(*args):
+        raise RuntimeError("dispatch unavailable")
+
+    monkeypatch.setattr(ThreadingHTTPServer, "process_request", fail)
+    with BoundedHTTPServer(("127.0.0.1", 0), Handler, max_workers=1) as httpd:
+        with socket.socket() as sock, pytest.raises(RuntimeError, match="dispatch"):
+            httpd.process_request(sock, ("127.0.0.1", 0))
+        assert httpd.slots.acquire(blocking=False)
+        httpd.slots.release()
+
+
+def test_expire_already_closed_socket():
+    handler = object.__new__(Handler)
+    sock = socket.socket()
+    sock.close()
+    handler.request = sock
+    handler.expire_connection()

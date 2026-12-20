@@ -29,8 +29,9 @@ jobs:
       - name: Validate Python source and dependencies
         run: |
           python -m ruff check .
+          python -m mypy --strict jax_model_inference_benchmark
           python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
-          python -m coverage report --fail-under=90
+          python -m coverage report --fail-under=94
           python -m pip_audit --local
       - name: Install and audit hash-locked Python build tools
         run: |
@@ -228,7 +229,7 @@ jobs:
               exit 0
             fi
           else
-            gh release create "$tag" --target "$GITHUB_SHA" "${release_flags[@]}" --title "JAX Benchmark $tag" --notes "CPU-validated educational Python $release_kind. Container scan and GHCR publication also succeeded for the release commit. Experimental synthetic model only; this is not production-ready and no independent GPU or external-review claims are made." "$wheel" "$source" SHA256SUMS
+            gh release create "$tag" --target "$GITHUB_SHA" "${release_flags[@]}" --title "JAX Benchmark $tag" --notes "CPU-validated educational Python $release_kind. Container scan and GHCR publication also succeeded for the release commit. Educational CPU benchmark and offline robustness experiments; this is not production-ready and no independent GPU or external-review claims are made." "$wheel" "$source" SHA256SUMS
           fi
           mkdir -p "$RUNNER_TEMP/release-verify"
           gh release download "$tag" --dir "$RUNNER_TEMP/release-verify" --pattern '*.whl' --pattern '*.tar.gz' --pattern 'SHA256SUMS'

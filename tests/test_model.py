@@ -1,0 +1,92 @@
+import hashlib
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+
+from jax_model_inference_benchmark.artifact import MAX_BYTES, load_weights, save_weights
+from jax_model_inference_benchmark.attacks import fgsm, pgd
+from jax_model_inference_benchmark.model import accuracy, initialize, loss, train
+from scripts.train_baseline import dataset, run
+
+
+def test_seeded_training_and_integrity(tmp_path):
+    x, _, y, _ = dataset(42)
+    a = train(x[:64], y[:64], 42, 3)
+    b = train(x[:64], y[:64], 42, 3)
+    for one, two in zip(a, b, strict=True):
+        np.testing.assert_array_equal(one, two)
+    path = tmp_path / "weights.npz"
+    digest = save_weights(path, a)
+    assert path.with_suffix(".sha256").read_text().strip() == digest
+    for one, two in zip(a, load_weights(path, digest), strict=True):
+        np.testing.assert_array_equal(one, two)
+    path.write_bytes(path.read_bytes() + b"tampered")
+    with pytest.raises(ValueError, match="integrity"):
+        load_weights(path, digest)
+    with pytest.raises(ValueError, match="digest"):
+        load_weights(path, "wrong")
+    np.savez(path, w1=np.zeros((1,)))
+    with pytest.raises(ValueError, match="names"):
+        load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
+    np.savez(path, **{name: np.zeros((1,)) for name in a._fields})
+    with pytest.raises(ValueError, match="array"):
+        load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def test_real_training_smoke():
+    metrics, weights, x, labels = run(42, 4)
+    assert 0 <= metrics["clean_accuracy"] <= 1
+    assert metrics["train_n"] + metrics["test_n"] == 1797
+    assert accuracy(weights, x, labels) == metrics["clean_accuracy"]
+
+
+@pytest.mark.parametrize("epsilon", [0., .05, .2])
+def test_perturbation_scope(epsilon):
+    weights = initialize(3)
+    x = jnp.full((3, 64), .4)
+    labels = jnp.array([0, 1, 2])
+    for result in (fgsm(weights, x, labels, epsilon),
+                   pgd(weights, x, labels, epsilon, jax.random.PRNGKey(3))):
+        assert np.max(np.abs(result - x)) <= epsilon + 1e-6
+        assert np.min(result) >= 0 and np.max(result) <= 1
+        if epsilon == 0:
+            np.testing.assert_array_equal(result, x)
+
+
+def test_gradient_finite_difference():
+    weights = initialize(3)
+    x = jnp.full((1, 64), .4)
+    labels = jnp.array([2])
+    gradient = jax.grad(loss, argnums=1)(weights, x, labels)
+    delta = jnp.zeros_like(x).at[0, 4].set(.001)
+    approx = (loss(weights, x + delta, labels) - loss(weights, x - delta, labels)) / .002
+    np.testing.assert_allclose(gradient[0, 4], approx, atol=1e-4)
+
+
+def test_validation():
+    weights = initialize(3)
+    x = jnp.zeros((1, 64))
+    y = jnp.zeros(1, dtype=jnp.int32)
+    with pytest.raises(ValueError):
+        fgsm(weights, x, y, -1)
+    with pytest.raises(ValueError):
+        pgd(weights, x, y, .1, jax.random.PRNGKey(0), 0)
+    with pytest.raises(ValueError):
+        train(x, y, 0, 0)
+    with pytest.raises(ValueError):
+        save_weights(Path("bad"), weights)
+
+def test_artifact_rejects_size_dtype_and_nonfinite(tmp_path):
+    path = tmp_path / "weights.npz"
+    path.write_bytes(b"x" * (MAX_BYTES + 1))
+    with pytest.raises(ValueError, match="integrity"):
+        load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
+    weights = initialize(3)
+    arrays = {name: np.asarray(value) for name, value in zip(weights._fields, weights, strict=True)}
+    for invalid in (arrays["w1"].astype(np.float64), np.full((64, 32), np.nan, dtype=np.float32)):
+        np.savez(path, **(arrays | {"w1": invalid}))
+        with pytest.raises(ValueError, match="array"):
+            load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
