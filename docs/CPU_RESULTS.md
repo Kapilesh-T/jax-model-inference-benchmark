@@ -34,3 +34,15 @@ These are measured CPU results from the shared runner, not GPU results or univer
 | JAX JIT | 0.0554140 | 0.0547650 | 0.0691230 |
 
 These numbers were transcribed from the downloaded artifact's `run-summary.json`; all 18 manifest-listed files passed SHA-256 verification. Artifact ID 17201424327; archive SHA-256 `b19466bd919f5e5f3f5ea801bcc1e385317f96d290039fc47e550731ed3a8c7c`. JIT's median-of-medians is lower in this particular experiment, but run ranges overlap and these short CPU timings are dispatch-sensitive. No universal ranking or GPU speedup is claimed. Earlier measurements remain historical, not pooled with rc5 or unreleased changes.
+
+## Audit workload-size sweep — 20 December 2026 (unreleased source)
+
+[CI run 50575100610](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50575100610), source commit `ca3e854068bb25a089065f8ec129d964eb4fe7c9`. Same runner and pinned JAX 0.12.1 / NumPy 2.5.5 for all three shapes, five fresh processes per shape. Default shape uses 200 samples per backend per run, larger shapes use 50; each reports median-of-run-medians. All 40 manifest-listed files in artifact 17344903718 passed SHA-256 verification; archive SHA-256 `9ab8f05b1b3d12fc7bac292dbb11e161614422a54c18237411bb7ca7b3059665`.
+
+| Shape (batch/width/outputs) | NumPy median (ms) | JAX eager median (ms) | JAX JIT median (ms) | NumPy effective GFLOP/s | JAX eager effective GFLOP/s | JAX JIT effective GFLOP/s |
+|---|---:|---:|---:|---:|---:|---:|
+| 128/256/128 | 0.1027430 | 0.1475155 | 0.1210970 | 81.65 | 56.87 | 69.27 |
+| 256/512/256 | 0.7450100 | 0.5339395 | 0.4785215 | 90.08 | 125.69 | 140.24 |
+| 512/1024/512 | 5.6921975 | 3.4811625 | 3.3780705 | 94.32 | 154.22 | 158.93 |
+
+Effective GFLOP/s uses the approximate dense-product operation count (2 × batch × width × outputs, excluding bias addition) divided by median elapsed time; not a hardware peak or roofline measurement. NumPy led for the smallest shape; JIT was faster for the two larger shapes, by about 1.56× and 1.69× versus NumPy respectively. The larger workload amortizes dispatch overhead in this particular run. The runner is shared; library threading, clocks, contention and hardware differ across workflows. No universal crossover, GPU result or causal proof about memory bandwidth is implied. The raw JSON and run summaries retain minimum and maximum run medians. Do not pool these measurements with historical rc5 data.
