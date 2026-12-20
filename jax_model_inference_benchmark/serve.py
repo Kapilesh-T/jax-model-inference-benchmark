@@ -1,5 +1,6 @@
 """Local-only synthetic inference HTTP demonstration."""
 import json
+import logging
 import socket
 import threading
 from functools import lru_cache
@@ -123,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             raise  # connection failure is handled by handle()
         except Exception:
-            self.log_error("Unexpected request processing failure")
+            logging.exception("Unexpected request processing failure")
             self.send_error(500)
             return
         body = json.dumps({"prediction": result}).encode()

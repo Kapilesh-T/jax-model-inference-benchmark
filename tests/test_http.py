@@ -7,8 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from serve import BoundedHTTPServer, Handler, predict
 from jax_model_inference_benchmark import serve as serve_module
+from serve import BoundedHTTPServer, Handler, predict
 
 
 @pytest.fixture
