@@ -80,8 +80,9 @@ def test_default_shape_fp32_accuracy():
     error_bound = gamma * (np.abs(x64) @ np.abs(w64) + np.abs(b64))
     with jax.default_matmul_precision("highest"):
         device_args = tuple(jnp.asarray(a) for a in (x, w, bias))
-        for fn in (inference, jax.jit(inference)):
-            result = np.asarray(fn(*device_args), dtype=np.float64)
+        for fn, inputs in ((inference, (x, w, bias)), (inference, device_args),
+                           (jax.jit(inference), device_args)):
+            result = np.asarray(fn(*inputs), dtype=np.float64)
             assert np.isfinite(result).all()
             assert np.all(np.abs(result - reference) <= error_bound)
             np.testing.assert_allclose(result, reference, rtol=1e-3, atol=1e-3)

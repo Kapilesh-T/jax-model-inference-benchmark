@@ -22,6 +22,7 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
           python -m pip check
       - run: python -m ruff check .
+      - run: pytest --collect-only -q
       - run: python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
       - run: python -m coverage report --fail-under=90
       - run: mkdir -p results && python -m coverage xml -o results/coverage.xml
@@ -39,6 +40,14 @@ jobs:
           cp results/run-1/benchmark.json results/benchmark.json
           cp results/run-1/benchmark.csv results/benchmark.csv
           python scripts/summarize_runs.py results
+          for shape in 256:512:256 512:1024:512; do
+            IFS=: read -r batch width outputs <<< "$shape"
+            dir="results/sweep-${batch}-${width}-${outputs}"
+            for run in 1 2 3 4 5; do
+              python benchmark.py --batch "$batch" --width "$width" --outputs "$outputs" --repeats 50 --output "$dir/run-$run" > /dev/null
+            done
+            python scripts/summarize_runs.py "$dir"
+          done
       - run: python -m pip freeze > results/environment-lock.txt
       - name: Generate CycloneDX software bill of materials
         run: |

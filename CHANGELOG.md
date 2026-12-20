@@ -1,9 +1,18 @@
 # Changelog
 
-## v0.2.0rc5 — release candidate
+## Unreleased
+
+- Correct local HTTP security scope and release documentation.
+- Support direct pytest invocation; compare every benchmark backend with a float64 reference.
+- Add same-host workload-size sweeps, local Host validation and generic internal-error handling.
+- Record checksum-verified rc5 CPU measurements separately from historical results.
+
+## v0.2.0rc5 — published 18 December 2026
+
+Published from commit [d21bfdf](https://github.com/Kapilesh-T/jax-model-inference-benchmark/commit/d21bfdf8082fbcf2c764d96c4056104a772e1408); [CPU checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011806) and [package publication](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011818) passed.
 
 - Update JAX and jaxlib to 0.12.1, NumPy to 2.5.5, pytest to 9.2.0, Ruff to 0.17.7 and pip-audit to 2.10.1; lock new transitive dependencies and all candidate wheel hashes.
-- Candidate compatibility [CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50241677156) passed 37 tests and the 90% coverage gate with 94% reported coverage; audit found no known vulnerabilities. Release still requires its own same-commit checks.
+- Candidate compatibility [CI](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50241677156) passed 37 tests and the 90% coverage gate with 94% reported coverage; audit found no known vulnerabilities. The published rc5 subsequently passed its own same-commit checks (linked above).
 - Bound HTTP workers and enforce a connection deadline; add concurrent-client, slow-client and truncated-request tests.
 - Run five fresh CPU processes with 200 repetitions each. Pin both container bases by observed digest.
 - Retain the current Chisel-based runtime: a simpler Debian Python image failed the strict scan with 49 HIGH findings and no fixed versions reported. No scan suppression was added.

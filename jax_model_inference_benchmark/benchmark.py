@@ -53,16 +53,20 @@ def benchmark(batch=128, width=256, outputs=128, repeats=200):
                  for s in [(batch, width), (width, outputs), (outputs,)])
     device_args, devices, init_ms, transfer = prepare_device_args(args)
     start = time.perf_counter()
-    compiled = jax.jit(inference).lower(*device_args).compile()
+    with jax.default_matmul_precision("highest"):
+        compiled = jax.jit(inference).lower(*device_args).compile()
     compile_ms = (time.perf_counter() - start) * 1000
-    expected = inference(*args)
+    # Independent float64 reference, outside all timed regions.
+    x64, w64, b64 = (a.astype(np.float64) for a in args)
+    expected = x64 @ w64 + b64
     rows = []
     for name, fn, inputs in [("numpy", inference, args),
                              ("jax_eager", inference, device_args),
                              ("jax_jit", compiled, device_args)]:
-        np.testing.assert_allclose(np.asarray(fn(*inputs)), expected,
-                                   rtol=1e-3, atol=1e-3)
-        metrics = measure(fn, inputs, repeats)
+        with jax.default_matmul_precision("highest"):
+            np.testing.assert_allclose(np.asarray(fn(*inputs)), expected,
+                                       rtol=1e-3, atol=1e-3)
+            metrics = measure(fn, inputs, repeats)
         rows.append({"backend": name, **metrics,
                      "rows_per_second": batch * 1000 / metrics["median_ms"]})
     return {"python": platform.python_version(), "platform": platform.platform(),

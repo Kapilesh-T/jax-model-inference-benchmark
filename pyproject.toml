@@ -16,3 +16,6 @@ jax-benchmark = "jax_model_inference_benchmark.benchmark:main"
 
 [tool.setuptools]
 packages = ["jax_model_inference_benchmark"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

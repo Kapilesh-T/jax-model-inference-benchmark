@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from jax_model_inference_benchmark import serve as serve_module
 from serve import BoundedHTTPServer, Handler, predict
 
 
@@ -132,7 +133,53 @@ def test_absolute_deadline_and_worker_limit():
 
 def test_truncated_body(server):
     with socket.create_connection(("127.0.0.1", server), timeout=3) as sock:
-        sock.sendall(b"POST /predict HTTP/1.0\r\nContent-Type: application/json\r\n"
-                     b"Content-Length: 10\r\n\r\n[]")
+        sock.sendall(f"POST /predict HTTP/1.0\r\nHost: 127.0.0.1:{server}\r\n"
+                     "Content-Type: application/json\r\nContent-Length: 10\r\n\r\n[]".encode())
         sock.shutdown(socket.SHUT_WR)
         assert b" 400 " in sock.makefile("rb").readline()
+
+
+@pytest.mark.parametrize("host", ["example.invalid", "localhost.evil.invalid", "127.0.0.1:1"])
+def test_nonlocal_host_rejected(server, host):
+    conn = http.client.HTTPConnection("127.0.0.1", server, timeout=10)
+    try:
+        conn.request("POST", "/predict", "[1,1,1,1,1,1,1,1]",
+                     {"Content-Type": "application/json", "Host": host})
+        response = conn.getresponse()
+        assert response.status == 400
+        response.read()
+    finally:
+        conn.close()
+
+
+def test_internal_failure_returns_generic_500(server, monkeypatch):
+    def unexpected_failure(_values):
+        raise RuntimeError("private exception detail")
+
+    monkeypatch.setattr(serve_module, "predict", unexpected_failure)
+    conn = http.client.HTTPConnection("127.0.0.1", server, timeout=10)
+    try:
+        conn.request("POST", "/predict", "[1,1,1,1,1,1,1,1]",
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        assert response.status == 500
+        assert b"private exception detail" not in response.read()
+    finally:
+        conn.close()
+
+
+@pytest.mark.parametrize("headers", [[], ["127.0.0.1", "localhost"]])
+def test_missing_or_duplicate_host(server, headers):
+    conn = http.client.HTTPConnection("127.0.0.1", server, timeout=10)
+    try:
+        conn.putrequest("POST", "/predict", skip_host=True)
+        for host in headers:
+            conn.putheader("Host", host)
+        conn.putheader("Content-Type", "application/json")
+        conn.putheader("Content-Length", "2")
+        conn.endheaders(b"[]")
+        response = conn.getresponse()
+        assert response.status == 400
+        assert b"Expected local Host" in response.read()
+    finally:
+        conn.close()
