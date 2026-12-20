@@ -8,9 +8,15 @@ An educational CPU inference benchmark plus an offline, small JAX digits classif
 
 [CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md)
 
+[Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
+
 ## Architecture
 
 Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 reference correctness comparison → synchronized latency measurement → JSON and CSV reports.
+
+![JAX inference benchmark architecture](assets/visuals/jax-benchmark.png)
+
+*Explanatory workflow diagram, not a captured execution screenshot.*
 
 ## Quick start
 
@@ -29,6 +35,10 @@ The benchmark separately records backend initialization, workload placement and 
 ## Offline ML security experiment
 
 `bash scripts/repro.sh` runs the locked CPU tests, trains the small classifier and reproduces the bounded adversarial evaluation. See [experiment scope and results](docs/ROBUSTNESS.md), [threat model](docs/THREAT_MODEL.md), and [container rationale](docs/CONTAINER_DECISION.md). The HTTP demo remains synthetic; its serving behavior is not a trained-model deployment.
+
+![Five-seed digits classifier robustness results](docs/results/robustness.svg)
+
+*Existing measured result from the documented toy experiment; see the experiment scope for limitations.*
 
 The top-level Python wrappers retain existing source-tree CLI/import compatibility and contain no duplicate implementations; installed consumers use the package modules. Strict mypy and additional Ruff security/bugbear rules check the package and source tree.
 
