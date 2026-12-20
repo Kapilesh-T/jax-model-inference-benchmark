@@ -19,8 +19,8 @@ def test_build_tool_requirements_have_exact_sha256_hashes():
         )
 
 
-def test_prerelease_metadata_is_consistent():
+def test_release_metadata_is_consistent():
     with (ROOT / "pyproject.toml").open("rb") as handle:
         metadata = tomllib.load(handle)
-    assert re.fullmatch(r"\d+\.\d+\.\d+rc\d+", metadata["project"]["version"])
+    assert re.fullmatch(r"\d+\.\d+\.\d+(?:rc\d+)?", metadata["project"]["version"])
     assert "setuptools.build_meta" == metadata["build-system"]["build-backend"]

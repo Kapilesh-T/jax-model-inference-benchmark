@@ -28,9 +28,12 @@ The benchmark separately records backend initialization, workload placement and 
 
 [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
-## Published prerelease
+## Source and releases
 
-The [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is a CPU-validated educational package. See [release provenance](docs/RELEASE_0.2.0.md) for CI and checksum evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations and historical data. Changes on main may be newer than the released wheel; no GPU speedup or production readiness is claimed.
+- [Latest main source ZIP](https://github.com/Kapilesh-T/jax-model-inference-benchmark/archive/refs/heads/main.zip): complete repository for source-code review.
+- [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest): versioned Python wheel, source distribution and SHA-256 checksums.
+
+Version 0.2.0 incorporates the post-rc5 regression fixes and matched single-logical-CPU benchmark methodology. The earlier [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is historical. See [release provenance](docs/RELEASE_0.2.0.md) for evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations. A numbered educational release is not a production-readiness or GPU-speedup claim.
 
 ## Local serving demo
 
