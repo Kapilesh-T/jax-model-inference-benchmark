@@ -10,6 +10,10 @@ An educational CPU inference benchmark plus an offline, small JAX digits classif
 
 [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
 
+## Hands-on learning note
+
+[First-call vs second-call JAX JIT timing in Google Colab](https://dev.to/kapilesh/jax-jit-on-a-cpu-my-first-call-vs-second-call-timing-experiment-4mmf) — a personal CPU learning exercise on a 256 × 256 matrix recorded about 13.26 ms and 1.33 ms, respectively. The written article is AI-generated from the learner's notebook output. This is separate from the repository's benchmark and CI results; the sample is too small to establish a general performance claim, and cache state was not controlled.
+
 ## Architecture
 
 Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 reference correctness comparison → synchronized latency measurement → JSON and CSV reports.
@@ -61,7 +65,7 @@ Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/
 
 ## Status
 
-CPU smoke tests and experiment artifacts are tracked in Actions. NVIDIA GPU measurements and independent learner validation remain pending. No GPU speedup is claimed.
+CPU smoke tests and experiment artifacts are tracked in Actions. A small independent CPU timing exercise is documented above; full benchmark and robustness reproduction by the learner and NVIDIA GPU measurements remain pending. No GPU speedup is claimed.
 
 ## Disclosure
 
