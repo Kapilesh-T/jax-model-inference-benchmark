@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 import platform
 import time
 from pathlib import Path
@@ -43,6 +44,25 @@ def prepare_device_args(args):
     return device_args, devices, init_ms, transfer_ms
 
 
+def environment_metadata():
+    """Record CPU availability and thread-related environment, not thread counts."""
+    affinity = (sorted(os.sched_getaffinity(0))
+                if hasattr(os, "sched_getaffinity") else None)
+    return {
+        "logical_cpu_count": os.cpu_count(),
+        "cpu_affinity": affinity,
+        "available_logical_cpu_count": len(affinity) if affinity is not None else None,
+        "thread_environment": {
+            key: os.environ.get(key) for key in (
+                "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+                "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS",
+                "XLA_FLAGS", "JAX_PLATFORMS",
+            )
+        },
+        "jax_matmul_precision": "highest",
+    }
+
+
 def benchmark(batch=128, width=256, outputs=128, repeats=200):
     if not all(1 <= v <= 2048 for v in (batch, width, outputs)):
         raise ValueError("Dimensions must be between 1 and 2048")
@@ -72,6 +92,7 @@ def benchmark(batch=128, width=256, outputs=128, repeats=200):
     return {"python": platform.python_version(), "platform": platform.platform(),
             "processor": platform.processor(), "jax": jax.__version__,
             "numpy": np.__version__, "devices": devices,
+            "environment": environment_metadata(),
             "shape": [batch, width, outputs], "dtype": "float32", "seed": 42,
             "repeats": repeats, "backend_init_ms": init_ms,
             "transfer_ms": transfer, "compile_ms": compile_ms, "results": rows}

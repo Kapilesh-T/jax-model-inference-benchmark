@@ -31,11 +31,17 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
+          BLIS_NUM_THREADS: '1'
         run: |
           set -euo pipefail
           lscpu > results/cpu-info.txt
+          # Both NumPy and XLA inherit the same one-logical-CPU affinity.
+          # This limits CPU availability, not the number of internal threads.
+          cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
+          printf 'Shared process CPU affinity: %s\n' "$cpu" >> results/cpu-info.txt
+          taskset -c "$cpu" python -c 'import os; assert len(os.sched_getaffinity(0)) == 1'
           for run in 1 2 3 4 5; do
-            python benchmark.py --repeats 200 --output "results/run-$run" > /dev/null
+            taskset -c "$cpu" python benchmark.py --repeats 200 --output "results/run-$run" > /dev/null
           done
           cp results/run-1/benchmark.json results/benchmark.json
           cp results/run-1/benchmark.csv results/benchmark.csv
@@ -44,7 +50,7 @@ jobs:
             IFS=: read -r batch width outputs <<< "$shape"
             dir="results/sweep-${batch}-${width}-${outputs}"
             for run in 1 2 3 4 5; do
-              python benchmark.py --batch "$batch" --width "$width" --outputs "$outputs" --repeats 50 --output "$dir/run-$run" > /dev/null
+              taskset -c "$cpu" python benchmark.py --batch "$batch" --width "$width" --outputs "$outputs" --repeats 50 --output "$dir/run-$run" > /dev/null
             done
             python scripts/summarize_runs.py "$dir"
           done
