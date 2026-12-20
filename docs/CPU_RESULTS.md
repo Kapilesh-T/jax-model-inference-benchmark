@@ -22,3 +22,15 @@ Historical first device-placement interval 13.685356 ms (includes possible JAX b
 | JAX JIT | 0.0849140 | 0.0816530 | 0.0865120 |
 
 These are measured CPU results from the shared runner, not GPU results or universal backend rankings. All 18 internal files in the downloaded artifact (ID 17202260674) matched their manifest; archive SHA-256 `5328a1d74d07541ae34d34e93131b545bb0218996d1dd4d3364e8301c0bd301a`. Later dependency updates use different software versions; do not pool these results with the new version's data.
+
+## Five fresh-process rc5 CPU runs — 18 December 2026 (pinned stack)
+
+[CI run 50242011806](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011806), commit `d21bfdf8082fbcf2c764d96c4056104a772e1408`, Python 3.12.16, JAX 0.12.1, NumPy 2.5.5, CPU device `cpu:0`, float32, shape 128/256/128, 200 measured repetitions per backend per fresh process. BLAS/OMP thread environment set to one; JAX threads and shared-host clocks/load not fully controlled.
+
+| Backend | Median of run medians (ms) | Minimum run median (ms) | Maximum run median (ms) |
+|---|---:|---:|---:|
+| NumPy | 0.0591385 | 0.0575820 | 0.0599970 |
+| JAX eager | 0.0763790 | 0.0641000 | 0.0858975 |
+| JAX JIT | 0.0554140 | 0.0547650 | 0.0691230 |
+
+These numbers were transcribed from the downloaded artifact's `run-summary.json`; all 18 manifest-listed files passed SHA-256 verification. Artifact ID 17201424327; archive SHA-256 `b19466bd919f5e5f3f5ea801bcc1e385317f96d290039fc47e550731ed3a8c7c`. JIT's median-of-medians is lower in this particular experiment, but run ranges overlap and these short CPU timings are dispatch-sensitive. No universal ranking or GPU speedup is claimed. Earlier measurements remain historical, not pooled with rc5 or unreleased changes.

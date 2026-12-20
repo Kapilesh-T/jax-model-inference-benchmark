@@ -1,14 +1,16 @@
 # v0.2.0 release preparation and prerelease provenance
 
-## v0.2.0rc5 candidate
+## Published v0.2.0rc5
 
-Candidate dependency CI [50241677156](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50241677156) validated the new wheel hashes and tested the upgraded stack. The release requires its own CI and attestation gates; no publication is claimed before the tag exists.
+The [rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) was published on December 18, 2026 from commit `d21bfdf8082fbcf2c764d96c4056104a772e1408`. The [CPU workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011806) passed 37 tests, reported 94% coverage, and completed the dependency audit and five-run benchmark. The [package workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50242011818) completed the package, container, GHCR publication and Python prerelease jobs, including download and checksum comparison of the published assets.
+
+The commit-tagged registry image digest in the publication log was `sha256:f75613cbdba88e79d7ceb40694d477cdfff3394aed7c22aff1f6026194c83009`. [Container provenance](https://github.com/Kapilesh-T/jax-model-inference-benchmark/attestations/83308543). These are point-in-time checks for the published commit, not current main, a security guarantee or a GPU experiment.
 
 ## Published v0.2.0rc4
 
 The [rc4 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc4) was published at commit `10fb892a51204fdf56c22ae81e48b9c6d3c49956` on December 18, 2026. [Package run 50239810094](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50239810094) completed all four jobs; it verified build attestations, GHCR image provenance, and original-manifest checksum comparisons after downloading the published distributions.
 
-The package workflow now tests the source distribution and installed wheel outside the checkout, uses the dedicated Python namespace, and requires signed GitHub Actions build provenance for both distributions and the GHCR image digest before publishing. Published files are compared against the prepublication CI manifest. This is a configuration and release candidate, not proof that its checks ran successfully. Inspect the current workflow and release page for actual results. Historical rc3 assets are unchanged.
+The package workflow now tests the source distribution and installed wheel outside the checkout, uses the dedicated Python namespace, and requires signed GitHub Actions build provenance for both distributions and the GHCR image digest before publishing. Published files are compared against the prepublication CI manifest. The preceding run records successful rc4 publication checks; this workflow description does not establish results for any later commit. Inspect the corresponding workflow and release page for each version. Historical rc3 assets are unchanged.
 
 ## Published prerelease: v0.2.0rc3
 

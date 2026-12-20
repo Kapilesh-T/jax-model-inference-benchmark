@@ -87,6 +87,12 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
 
     def do_POST(self):
+        port = self.server.server_port
+        local_hosts = {"localhost", "127.0.0.1", f"localhost:{port}", f"127.0.0.1:{port}"}
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1 or hosts[0].strip().lower() not in local_hosts:
+            self.send_error(400, "Expected local Host")
+            return
         if self.path != "/predict":
             self.send_error(404)
             return
@@ -113,6 +119,12 @@ class Handler(BaseHTTPRequestHandler):
             result = predict(payload)
         except (ValueError, TypeError, OverflowError, TimeoutError, RecursionError):
             self.send_error(400)
+            return
+        except OSError:
+            raise  # connection failure is handled by handle()
+        except Exception:
+            self.log_error("Unexpected request processing failure")
+            self.send_error(500)
             return
         body = json.dumps({"prediction": result}).encode()
         self.send_response(200)
