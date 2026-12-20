@@ -7,6 +7,7 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from collections.abc import Callable
 from typing import cast
+from numpy.typing import NDArray
 
 import jax
 import numpy as np
@@ -28,7 +29,7 @@ def model() -> tuple[Callable[..., jax.Array], jax.Array, jax.Array]:
     return jax.jit(inference), weights, bias
 
 
-def predict(values: object) -> list[float]:
+def validate_values(values: object) -> NDArray[np.float32]:
     if not isinstance(values, list) or len(values) != WIDTH:
         raise ValueError("Expected eight numeric values")
     if any(type(v) not in (int, float) or abs(v) > 10000 for v in values):
@@ -36,6 +37,11 @@ def predict(values: object) -> list[float]:
     x = np.asarray(values, dtype=np.float32)
     if not np.isfinite(x).all():
         raise ValueError("Nonfinite input")
+    return x
+
+
+def predict(values: object) -> list[float]:
+    x = validate_values(values)
     compiled, weights, bias = model()
     return cast(list[float], np.asarray(compiled(jax.device_put(x), weights, bias)).tolist())
 
@@ -91,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
         self.request.settimeout(self.request_timeout)
         super().setup()
 
+    def predict_values(self, values: object) -> list[float]:
+        return predict(values)
+
     def do_POST(self) -> None:
         port = cast(ThreadingHTTPServer, self.server).server_port
         local_hosts = {"localhost", "127.0.0.1", f"localhost:{port}", f"127.0.0.1:{port}"}
@@ -121,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(400)
                 return
             payload = json.loads(raw)
-            result = predict(payload)
+            result = self.predict_values(payload)
         except (ValueError, TypeError, OverflowError, TimeoutError, RecursionError):
             self.send_error(400)
             return

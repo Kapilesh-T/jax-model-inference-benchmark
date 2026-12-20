@@ -1,11 +1,12 @@
 import hashlib
+from pathlib import Path
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from jax_model_inference_benchmark.artifact import load_weights, save_weights
+from jax_model_inference_benchmark.artifact import MAX_BYTES, load_weights, save_weights
 from jax_model_inference_benchmark.attacks import fgsm, pgd
 from jax_model_inference_benchmark.model import accuracy, initialize, loss, train
 from scripts.train_baseline import dataset, run
@@ -76,4 +77,16 @@ def test_validation():
     with pytest.raises(ValueError):
         train(x, y, 0, 0)
     with pytest.raises(ValueError):
-        save_weights(__import__("pathlib").Path("bad"), weights)
+        save_weights(Path("bad"), weights)
+
+def test_artifact_rejects_size_dtype_and_nonfinite(tmp_path):
+    path = tmp_path / "weights.npz"
+    path.write_bytes(b"x" * (MAX_BYTES + 1))
+    with pytest.raises(ValueError, match="integrity"):
+        load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
+    weights = initialize(3)
+    arrays = {name: np.asarray(value) for name, value in zip(weights._fields, weights, strict=True)}
+    for invalid in (arrays["w1"].astype(np.float64), np.full((64, 32), np.nan, dtype=np.float32)):
+        np.savez(path, **(arrays | {"w1": invalid}))
+        with pytest.raises(ValueError, match="array"):
+            load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())

@@ -13,7 +13,7 @@ python -m ruff check .
 python -m mypy --strict jax_model_inference_benchmark
 if [[ "${1:-}" != "--ci" ]]; then
     python -m coverage run --branch --source=jax_model_inference_benchmark -m pytest -q
-    python -m coverage report --fail-under=90
+    python -m coverage report --fail-under=94
 fi
 mkdir -p results/repro
 cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
