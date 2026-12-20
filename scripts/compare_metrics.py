@@ -1,12 +1,65 @@
 """Compare independently generated robustness metrics against recorded results."""
 import argparse
+from itertools import pairwise
 import json
+import math
+import statistics
 from pathlib import Path
 
 
+def _unit_interval(value, name):
+    if type(value) not in (int, float) or not 0 <= value <= 1:
+        raise ValueError(f"{name} must be a finite number in [0, 1]")
+
+
+def _validate_report(report):
+    """Check that a report's summary is derived from its own nonempty trials."""
+    trials, summary = report["trials"], report["summary"]
+    if not trials or not summary:
+        raise ValueError("report must contain trials and summary rows")
+    epsilons = [row["epsilon"] for row in summary]
+    for epsilon in epsilons:
+        _unit_interval(epsilon, "epsilon")
+    if epsilons[0] != 0 or any(a >= b for a, b in pairwise(epsilons)):
+        raise ValueError("epsilon grid must start at zero and increase strictly")
+
+    seeds = set()
+    for trial in trials:
+        baseline = trial["baseline"]
+        if type(baseline["seed"]) is not int or baseline["seed"] in seeds:
+            raise ValueError("duplicate or invalid trial seed")
+        seeds.add(baseline["seed"])
+        if baseline["epochs"] != report["epochs"]:
+            raise ValueError("inconsistent trial epoch count")
+        for key in ("clean_accuracy", "train_accuracy"):
+            _unit_interval(baseline[key], key)
+        if [r["epsilon"] for r in trial["rows"]] != epsilons:
+            raise ValueError("trial and summary epsilon grids do not match")
+        for row in trial["rows"]:
+            _unit_interval(row["epsilon"], "epsilon")
+            for attack in ("fgsm", "pgd"):
+                _unit_interval(row[attack], attack)
+                if row["epsilon"] == 0 and row[attack] != baseline["clean_accuracy"]:
+                    raise ValueError("epsilon zero must match clean accuracy")
+
+    for i, row in enumerate(summary):
+        for attack in ("fgsm", "pgd"):
+            values = [trial["rows"][i][attack] for trial in trials]
+            for suffix, measured in (("mean", statistics.fmean(values)),
+                                     ("std", statistics.pstdev(values))):
+                key = f"{attack}_{suffix}"
+                _unit_interval(row[key], key)
+                if not math.isclose(row[key], measured, rel_tol=0, abs_tol=1e-12):
+                    raise ValueError(f"{key} does not match trials at epsilon={row['epsilon']}")
+
+
 def compare(actual, expected, tolerance=0.02):
-    if actual["pgd_steps"] != expected["pgd_steps"] or actual["epochs"] != expected["epochs"]:
-        raise ValueError("experiment configuration changed")
+    _unit_interval(tolerance, "tolerance")
+    for key in ("pgd_steps", "epochs", "norm", "threat"):
+        if actual[key] != expected[key]:
+            raise ValueError(f"experiment configuration changed: {key}")
+    _validate_report(actual)
+    _validate_report(expected)
     for new, old in zip(actual["trials"], expected["trials"], strict=True):
         if new["baseline"]["seed"] != old["baseline"]["seed"]:
             raise ValueError("seed mismatch")
