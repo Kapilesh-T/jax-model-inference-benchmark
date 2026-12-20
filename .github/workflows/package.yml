@@ -172,7 +172,7 @@ jobs:
           path: ghcr-publication.json
           if-no-files-found: error
   release-python:
-    # Publish Python prerelease only after package checks and GHCR image gate pass.
+    # Publish the educational Python release only after package checks and GHCR image gate pass.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [package, publish]
     runs-on: ubuntu-latest
@@ -181,7 +181,7 @@ jobs:
       contents: write
       attestations: read
     concurrency:
-      group: python-prerelease-publication
+      group: python-release-publication
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -194,7 +194,7 @@ jobs:
         with:
           name: validated-wheel
           path: dist
-      - name: Publish and verify SHA-256 of downloaded prerelease assets
+      - name: Publish and verify SHA-256 of downloaded release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -203,7 +203,16 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS
           version="$(python -c 'import tomllib; print(tomllib.load(open("../pyproject.toml", "rb"))["project"]["version"])')"
-          case "$version" in *rc*) ;; *) echo 'Not a release candidate'; exit 1 ;; esac
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+rc[0-9]+$ ]]; then
+            release_flags=(--prerelease)
+            release_kind="prerelease"
+          elif [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            release_flags=(--latest)
+            release_kind="release"
+          else
+            echo 'Unsupported version format'
+            exit 1
+          fi
           tag="v${version}"
           wheel="jax_model_inference_benchmark-${version}-py3-none-any.whl"
           source="jax_model_inference_benchmark-${version}.tar.gz"
@@ -219,11 +228,11 @@ jobs:
               exit 0
             fi
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "JAX Benchmark $tag" --notes "CPU-validated educational Python prerelease. Container scan and GHCR publication also succeeded for the release commit. Experimental synthetic model only; no independent GPU or external-review claims." "$wheel" "$source" SHA256SUMS
+            gh release create "$tag" --target "$GITHUB_SHA" "${release_flags[@]}" --title "JAX Benchmark $tag" --notes "CPU-validated educational Python $release_kind. Container scan and GHCR publication also succeeded for the release commit. Experimental synthetic model only; this is not production-ready and no independent GPU or external-review claims are made." "$wheel" "$source" SHA256SUMS
           fi
           mkdir -p "$RUNNER_TEMP/release-verify"
           gh release download "$tag" --dir "$RUNNER_TEMP/release-verify" --pattern '*.whl' --pattern '*.tar.gz' --pattern 'SHA256SUMS'
           cmp SHA256SUMS "$RUNNER_TEMP/release-verify/SHA256SUMS"
           expected_manifest="$PWD/SHA256SUMS"
           (cd "$RUNNER_TEMP/release-verify" && sha256sum -c "$expected_manifest")
-          echo "Verified downloaded prerelease $tag at commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified downloaded release $tag at commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

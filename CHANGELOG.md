@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — CPU educational release
 
 - Correct local HTTP security scope and release documentation.
 - Support direct pytest invocation; compare every benchmark backend with a float64 reference.
 - Add same-host workload-size sweeps, local Host validation and generic internal-error handling.
 - Record checksum-verified rc5 CPU measurements separately from historical results.
+- Run matched single-logical-CPU sweeps, record CPU affinity and thread/precision metadata, and report the measured limitations without claiming a universal speedup.
+- Publish the 0.2.0 educational version only after the existing package, container, provenance and checksum gates succeed. See the release page for actual publication status.
 
 ## v0.2.0rc5 — published 18 December 2026
 

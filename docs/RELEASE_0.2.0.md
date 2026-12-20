@@ -1,4 +1,8 @@
-# v0.2.0 release preparation and prerelease provenance
+# v0.2.0 release and historical prerelease provenance
+
+## Version 0.2.0
+
+The versioned release incorporates the post-rc5 security, regression and benchmarking changes, including the matched single-logical-CPU sweep. The pre-release-update main commit `8c6e560d99f033ac8784321600038dc45eb5e131` passed [CPU checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50599554452) and [package, container, GHCR and provenance checks](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50599554512); those are evidence for that commit only. The release workflow reruns its release gates on the new tagged commit. Check the [latest release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest) and its associated Actions run for exact published files, digest and verification. Previous rc tags remain unchanged. The project is a CPU-validated experimental synthetic benchmark, not production model infrastructure.
 
 ## Published v0.2.0rc5
 
