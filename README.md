@@ -55,4 +55,4 @@ CPU smoke tests and experiment artifacts are tracked in Actions. NVIDIA GPU meas
 
 ## Disclosure
 
-Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones.
+I maintain and improve this project while developing my technical understanding through code review, testing, debugging, and independent reproduction.
