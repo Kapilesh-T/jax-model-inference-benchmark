@@ -46,3 +46,19 @@ These numbers were transcribed from the downloaded artifact's `run-summary.json`
 | 512/1024/512 | 5.6921975 | 3.4811625 | 3.3780705 | 94.32 | 154.22 | 158.93 |
 
 Effective GFLOP/s uses the approximate dense-product operation count (2 × batch × width × outputs, excluding bias addition) divided by median elapsed time; not a hardware peak or roofline measurement. NumPy led for the smallest shape; JIT was faster for the two larger shapes, by about 1.56× and 1.69× versus NumPy respectively. These ratios describe that historical shared-runner experiment only. BLAS/OMP were limited to one thread but XLA CPU threading was not equivalently controlled, so the observed differences cannot be attributed to dispatch overhead or JIT alone. An independent re-audit on a one-vCPU machine did not reproduce a JIT advantage at 512/1024/512 (five runs); different hardware and threading make this an exploratory result, not a reproducible speedup claim. The updated CI confines each entire benchmark process to one logical CPU and records affinity and thread-related environment; see the latest CPU workflow artifact for matched-affinity results. The runner is shared; library threading, clocks, contention and hardware differ across workflows. No universal crossover, GPU result or causal proof about memory bandwidth is implied. The raw JSON and run summaries retain minimum and maximum run medians. Do not pool these measurements with historical rc5 data.
+
+## Matched single-logical-CPU sweep — 20 December 2026 (re-audit)
+
+[CPU CI run 50599117843](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/50599117843), source commit `bff9ea458684a84f40e0131b964b4a4fb32dcc22`. Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5, AMD EPYC 9V74 shared runner. Four logical CPUs were visible in the host report, but each benchmark process was confined to CPU 0 before startup. All 15 JSON reports record affinity [0], one available logical CPU, BLAS/OMP/MKL/BLIS limits of 1, XLA_FLAGS unset and highest JAX matmul precision. Internal thread counts are not guaranteed identical. Five fresh processes per shape; 200 samples for default, 50 for the larger shapes.
+
+Median of run medians in milliseconds, with min–max across five runs in parentheses:
+
+| Shape (batch/width/outputs) | NumPy | JAX eager | JAX JIT | NumPy / JIT |
+|---|---:|---:|---:|---:|
+| 128/256/128 | 0.089100 (0.088929–0.090211) | 0.106436 (0.106180–0.107147) | 0.096511 (0.096370–0.096870) | 0.92× |
+| 256/512/256 | 0.663199 (0.661492–0.666313) | 0.653910 (0.653408–0.654421) | 0.637810 (0.636819–0.640915) | 1.04× |
+| 512/1024/512 | 5.184509 (5.133126–5.221233) | 4.954967 (4.942519–5.022489) | 4.913680 (4.877892–4.937571) | 1.06× |
+
+Artifact ID 17354574375: ZIP SHA-256 `0f70363b570ef7f3b9cc51fb50f79eddaaf9f09c986ef0f5c19fea518048c658` matched GitHub's digest, and all 40 internal files listed in SHA256SUMS verified after download.
+
+The historical 1.56× and 1.69× ratios did not persist in this matched-affinity experiment: at the larger shapes the measured advantage is only about 4% and 6%, and NumPy leads at the smallest shape. The experiment changed the runner and available CPU capacity, so it does not isolate which variable caused the difference. This is limited CPU evidence on a shared host, not an architectural speedup, statistical significance claim or GPU benchmark. Report the result regardless of which backend wins; do not pool it with earlier measurements.
