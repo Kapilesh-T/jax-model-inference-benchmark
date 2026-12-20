@@ -11,6 +11,8 @@ import numpy as np
 
 from .inference import inference
 
+logger = logging.getLogger(__name__)
+
 WIDTH = 8
 MAX_BODY = 4096
 MAX_WORKERS = 4
@@ -124,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             raise  # connection failure is handled by handle()
         except Exception:
-            logging.exception("Unexpected request processing failure")
+            logger.exception("Unexpected request processing failure")
             self.send_error(500)
             return
         body = json.dumps({"prediction": result}).encode()
