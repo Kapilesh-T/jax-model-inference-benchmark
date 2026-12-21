@@ -10,7 +10,9 @@ An educational CPU inference benchmark plus an offline, small JAX digits classif
 
 [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
 
-[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/)
+[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID — 0009-0007-7786-8739](https://orcid.org/0009-0007-7786-8739)
+
+**Software citation:** Kapilesh T. (2026, December 20). *JAX Model Inference Benchmark (v0.3.0)* [Educational software]. [GitHub release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.3.0). This version is featured as a self-asserted Software work on the ORCID record, with AI-assisted development and CPU-only benchmark scope.
 
 ## Hands-on learning note
 
