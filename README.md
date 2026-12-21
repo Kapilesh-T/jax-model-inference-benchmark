@@ -10,6 +10,8 @@ An educational CPU inference benchmark plus an offline, small JAX digits classif
 
 [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
 
+[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/)
+
 ## Hands-on learning note
 
 [First-call vs second-call JAX JIT timing in Google Colab](https://dev.to/kapilesh/jax-jit-on-a-cpu-my-first-call-vs-second-call-timing-experiment-4mmf) — a personal CPU learning exercise on a 256 × 256 matrix recorded about 13.26 ms and 1.33 ms, respectively. The written article is AI-generated from the learner's notebook output. This is separate from the repository's benchmark and CI results; the sample is too small to establish a general performance claim, and cache state was not controlled.
