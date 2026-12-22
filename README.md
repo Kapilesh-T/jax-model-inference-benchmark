@@ -73,4 +73,4 @@ CPU smoke tests and experiment artifacts are tracked in Actions. A small indepen
 
 ## Disclosure
 
-Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones.
+Initial implementation and enhancements . Independent review and reproduction are learning milestones.
