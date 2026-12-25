@@ -127,7 +127,10 @@ def main() -> None:
         parser.add_argument("--" + name, type=int, default=default)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = benchmark(args.batch, args.width, args.outputs, args.repeats)
+    try:
+        result = benchmark(args.batch, args.width, args.outputs, args.repeats)
+    except ValueError as exc:
+        parser.error(str(exc))
     print(json.dumps(result, indent=2))
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
