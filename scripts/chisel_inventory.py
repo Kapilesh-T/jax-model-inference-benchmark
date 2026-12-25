@@ -1,4 +1,4 @@
-"""Translate Chisel package records into Debian scanner metadata, fail closed."""
+"""Translate the exact Chisel manifest into Debian scanner metadata."""
 import json
 import subprocess
 import sys
@@ -6,18 +6,20 @@ from pathlib import Path
 
 
 def command(*args: str) -> str:
-    return subprocess.check_output(args, text=True)  # noqa: S603 -- fixed dpkg commands, no shell
+    return subprocess.check_output(args, text=True)  # noqa: S603 -- fixed dpkg command, no shell
 
 
-def fields(record: str) -> dict[str, str]:
-    return dict(line.split(": ", 1) for line in record.splitlines()
-                if not line.startswith((" ", "\t")) and ": " in line)
-
-
-def status(record: str) -> str:
-    lines = [line for line in record.strip().splitlines()
-             if not line.startswith("Status:")]
-    return "\n".join(lines + ["Status: install ok installed"])
+def status(package: str, version: str, arch: str) -> str:
+    """Create the required dpkg status fields from the image's own manifest."""
+    values = (package, version, arch)
+    if any(not isinstance(value, str) or not value or "\n" in value for value in values):
+        raise ValueError("Invalid Chisel package metadata")
+    return (
+        f"Package: {package}\n"
+        f"Version: {version}\n"
+        f"Architecture: {arch}\n"
+        "Status: install ok installed"
+    )
 
 
 def main() -> None:
@@ -28,28 +30,28 @@ def main() -> None:
     packages = [row for row in records if row.get("kind") == "package"]
     if not packages:
         raise ValueError("Missing OS inventory")
-    metadata = {}
+
+    metadata: dict[tuple[str, str], str] = {}
     for package in packages:
-        name, version, arch = (package[key] for key in ("name", "version", "arch"))
+        name, version, arch = (package.get(key) for key in ("name", "version", "arch"))
+        record = status(name, version, arch)
         key = (name, arch)
         if key in metadata:
             raise ValueError(f"Duplicate Chisel package entry: {name} {arch}")
-        choices = command("apt-cache", "show", f"{name}={version}").strip().split("\n\n")
-        match = next((entry for entry in choices
-                      if fields(entry).get("Package") == name
-                      and fields(entry).get("Version") == version
-                      and fields(entry).get("Architecture") == arch), None)
-        if match is None:
-            raise ValueError(f"Exact metadata unavailable: {name} {version} {arch}")
-        metadata[key] = status(match)
+        metadata[key] = record
+
+    # The extra native library is not part of the base Chisel manifest. Read
+    # its exact installed package identity from the downloaded .deb itself.
     extra = command("dpkg-deb", "-f", str(deb))
-    info = fields(extra)
-    if info["Package"] != "libstdc++6":
+    fields = dict(line.split(": ", 1) for line in extra.splitlines()
+                  if ": " in line and not line.startswith((" ", "\t")))
+    if fields.get("Package") != "libstdc++6":
         raise ValueError("Unexpected native package")
-    key = (info["Package"], info["Architecture"])
+    key = (fields.get("Package", ""), fields.get("Architecture", ""))
     if key in metadata:
         raise ValueError("Unexpected existing libstdc++ slice")
-    metadata[key] = status(extra)
+    metadata[key] = status(key[0], fields.get("Version", ""), key[1])
+
     output.write_text("\n\n".join(metadata.values()) + "\n\n")
     print(f"Recorded {len(metadata)} OS packages for scanning")
 
