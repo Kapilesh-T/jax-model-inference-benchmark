@@ -1,0 +1,47 @@
+name: Learning guide PDF
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docs/LEARNING_GUIDE.md"
+      - "scripts/docs/build_learning_pdf.py"
+      - ".github/workflows/learning-guide-pdf.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/LEARNING_GUIDE.md"
+      - "scripts/docs/build_learning_pdf.py"
+      - ".github/workflows/learning-guide-pdf.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF builder
+        run: python -m pip install --disable-pip-version-check "reportlab==4.2.5"
+      - name: Build learning guide PDF
+        run: python scripts/docs/build_learning_pdf.py
+      - name: Validate PDF output
+        run: |
+          test -s dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
+          python -c "from pathlib import Path; p=Path('dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf'); assert p.read_bytes().startswith(b'%PDF-')"
+      - name: Publish PDF directly in the repository
+        run: |
+          cp dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: publish learning guide PDF"
+            git push origin HEAD
+          fi

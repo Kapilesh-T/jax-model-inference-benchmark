@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" role="img" aria-labelledby="title desc">
+<title id="title">JAX execution lifecycle</title><desc id="desc">A Python function is traced, lowered and compiled for a backend, then dispatched and synchronized.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52677A"/></marker></defs>
+<rect width="1200" height="290" rx="20" fill="#F7FAFC"/>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+<rect x="25" y="80" width="200" height="110" rx="15" fill="#E7F1F8" stroke="#245B78" stroke-width="2"/><text x="125" y="120" font-size="20" font-weight="bold" fill="#16324F">Python function</text><text x="125" y="150" font-size="14" fill="#425466">inputs + operations</text>
+<path d="M225 135 H260" stroke="#52677A" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="270" y="80" width="190" height="110" rx="15" fill="#E8F5EF" stroke="#28734F" stroke-width="2"/><text x="365" y="120" font-size="20" font-weight="bold" fill="#20553E">Trace</text><text x="365" y="150" font-size="14" fill="#425466">abstract shapes/dtypes</text>
+<path d="M460 135 H495" stroke="#52677A" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="505" y="80" width="190" height="110" rx="15" fill="#EEEAFE" stroke="#6353A6" stroke-width="2"/><text x="600" y="120" font-size="20" font-weight="bold" fill="#493D83">Lower + compile</text><text x="600" y="150" font-size="14" fill="#425466">backend executable</text>
+<path d="M695 135 H730" stroke="#52677A" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="740" y="80" width="190" height="110" rx="15" fill="#FFF4E5" stroke="#A96A1C" stroke-width="2"/><text x="835" y="120" font-size="20" font-weight="bold" fill="#784B16">Dispatch</text><text x="835" y="150" font-size="14" fill="#425466">CPU / accelerator</text>
+<path d="M930 135 H965" stroke="#52677A" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="975" y="80" width="200" height="110" rx="15" fill="#FCEDEE" stroke="#A43E4B" stroke-width="2"/><text x="1075" y="120" font-size="20" font-weight="bold" fill="#7B2934">Synchronize</text><text x="1075" y="150" font-size="14" fill="#425466">wait for result</text>
+<path d="M600 195 V230 H835 V195" stroke="#6353A6" stroke-width="2" fill="none" stroke-dasharray="6 5"/><text x="720" y="252" font-size="14" fill="#493D83">Compatible later calls may reuse compiled code</text>
+<text x="600" y="278" font-size="12" fill="#607080">Conceptual model; recompilation can occur when relevant input properties change.</text>
+</g></svg>
