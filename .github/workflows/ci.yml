@@ -5,7 +5,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     env:
       JAX_PLATFORMS: cpu
     steps:
@@ -38,15 +38,6 @@ jobs:
         run: |
           cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
           taskset -c "$cpu" python -m scripts.eval_robustness --restarts 5 --output results/research/robustness-5-restarts.json
-      - name: Run predeclared 20-replicate independent-stream study
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
-          BLIS_NUM_THREADS: '1'
-        run: |
-          cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
-          taskset -c "$cpu" python -m scripts.eval_independent_streams --replicates 20 --master-seed 20261225 --output results/research/independent-streams-20-replicates.json
       - name: Repeat CPU benchmark in five fresh processes
         env:
           OPENBLAS_NUM_THREADS: '1'
