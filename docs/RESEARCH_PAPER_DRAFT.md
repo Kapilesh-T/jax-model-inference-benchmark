@@ -1,7 +1,7 @@
 # A Reproducibility-Focused Case Study of FGSM and Multi-Restart PGD Against a Small JAX Digit Classifier
 
 **Author:** Kapilesh T  
-**Affiliation:** To be confirmed by the author  
+**Affiliation:** Department of Computer Science and Engineering (Internet of Things and Cyber Security including Blockchain Technology), SNS College of Technology, Coimbatore, Tamil Nadu, India  
 **Manuscript status:** Working draft; not ready for submission or public preprint  
 **Version:** 0.3
 
