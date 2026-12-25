@@ -1,76 +1,89 @@
 # JAX Model Inference Benchmark
 
-An educational CPU inference benchmark plus an offline, small JAX digits classifier and bounded robustness experiment.
+**Can small pixel changes fool a trained image classifier?** This project investigates that question with a JAX-trained neural network and bounded white-box adversarial attacks.
 
-**What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation, and measured model robustness on a toy dataset.
+The repository has two distinct tracks: a CPU inference benchmark for comparing NumPy/eager-JAX/JIT execution, and an offline ML-security experiment. The results below are from the **trained classifier**, not the synthetic HTTP serving demo.
 
-**What this does not demonstrate:** a universal JIT speedup, GPU performance, production security or independent research.
+## Adversarial robustness experiment
 
-[CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md)
+- **Dataset:** scikit-learn digits — 1,797 grayscale 8×8 images, normalized to [0, 1].
+- **Model:** trained JAX MLP, 64 → 32 → 10, tanh hidden layer, cross-entropy; 160 full-batch gradient-descent steps.
+- **Evaluation:** stratified 80/20 train/test split, five seeds (42–46), held-out test accuracy.
+- **Threat model:** untargeted white-box L-infinity perturbations, clipped to [0, 1].
+- **Attacks:** FGSM (one gradient-sign step), PGD (10 projected steps); PGD-5 uses five deterministic random starts and selects the highest-loss candidate per example.
+- **Runtime:** CPU; Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5, scikit-learn 1.10.0.
 
-[Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
+### Measured held-out accuracy
 
-[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID — 0009-0007-7786-8739](https://orcid.org/0009-0007-7786-8739)
+Mean ± population standard deviation across five seeds. Values are percentages; pp means percentage points.
 
-**Software citation:** Kapilesh T. (2026, December 20). *JAX Model Inference Benchmark (v0.3.0)* [Educational software]. [GitHub release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.3.0). This version is featured as a self-asserted Software work on the ORCID record, with AI-assisted development and CPU-only benchmark scope.
+| L∞ epsilon | Clean / FGSM | PGD-1 | PGD-5 |
+|---:|---:|---:|---:|
+| 0.00 | 93.89 ± 1.44 | 93.89 ± 1.44 | 93.89 ± 1.44 |
+| 0.05 | 81.94 ± 2.30 | 81.72 ± 2.40 | 81.50 ± 2.43 |
+| 0.10 | 61.06 ± 3.21 | 60.00 ± 3.47 | 59.61 ± 3.46 |
+| 0.15 | 32.67 ± 3.70 | 27.67 ± 4.14 | 25.94 ± 3.95 |
+| 0.20 | 9.22 ± 2.30 | 5.22 ± 1.72 | 3.94 ± 1.55 |
+| 0.30 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
 
-## Hands-on learning note
+![Five-seed held-out accuracy under FGSM and PGD attacks](docs/results/robustness.svg)
 
-[First-call vs second-call JAX JIT timing in Google Colab](https://dev.to/kapilesh/jax-jit-on-a-cpu-my-first-call-vs-second-call-timing-experiment-4mmf) — a personal CPU learning exercise on a 256 × 256 matrix recorded about 13.26 ms and 1.33 ms, respectively. The written article is AI-generated from the learner's notebook output. This is separate from the repository's benchmark and CI results; the sample is too small to establish a general performance claim, and cache state was not controlled.
+At epsilon 0.15, five-start PGD lowered mean accuracy by **1.72 percentage points** relative to one-start PGD; at epsilon 0.20, the difference was **1.28 pp**. These are modest descriptive results for this small model and configuration—not a general claim about other models.
 
-## Architecture
+**Reproduce the five-start experiment** (Linux x86_64, Python 3.12; installs dependencies from the committed hash-locked file):
 
-Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 reference correctness comparison → synchronized latency measurement → JSON and CSV reports.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
+JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python -m scripts.eval_robustness --restarts 5 \
+  --output results/research/robustness-5-restarts.json
+```
 
-![JAX inference benchmark architecture](assets/visuals/jax-benchmark.png)
+The evaluator trains each seed's model and evaluates the held-out split; a separate manual training step is not required. The exact five-seed report is [robustness-5-restarts.json](docs/results/robustness-5-restarts.json). The full experiment description, paired per-seed differences, threat model, provenance and limitations are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). The one-start reference is preserved in [robustness.json](docs/results/robustness.json).
 
-*Explanatory workflow diagram, not a captured execution screenshot.*
+### Scope and limitations
 
-## Quick start
+This is a small educational experiment on one 8×8 digits dataset and one MLP. Five seeds do not support broad statistical conclusions. PGD-5 is a limited empirical probe, not a worst-case guarantee, certified robustness, AutoAttack, a novel attack/defense, or a production ML security assessment. The project is AI-assisted; independent reproduction and review remain important.
 
-Use Python 3.12 in a virtual environment on Linux x86_64 for the full development suite. The package intentionally supports only Python 3.12 (the pinned, tested dependency stack); other versions are not validated.
+## CPU inference benchmark
 
-```sh
+The separate benchmark compares NumPy, eager JAX and compiled JAX on deterministic synthetic float32 workloads, checks results against a float64 reference, synchronizes JAX execution and reports latency distributions.
+
+```bash
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
 python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 200 --output results
 python -m pytest -q
 ```
 
-The benchmark separately records backend initialization, workload placement and compilation, plus median, p95, interquartile range (IQR), throughput, raw samples and environment metadata. Repeat in fresh processes and compare multiple workload sizes; shared CI measurements are exploratory, not controlled hardware comparisons. CPU development dependencies are pinned in the committed hash-verified lockfile. Python distribution builds additionally use a [hash-locked build toolchain](requirements-build-lock.txt) with no build isolation; see [reproducibility instructions](docs/REPRODUCIBILITY.md).
+See [methodology](docs/METHODOLOGY.md), [CLI guide](docs/cli/README.md), [developer guide](docs/DEVELOPER_GUIDE.md), [research protocol](docs/RESEARCH_PROTOCOL.md), and [reproducibility instructions](docs/REPRODUCIBILITY.md).
 
-[CLI guide](docs/cli/README.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Research protocol](docs/RESEARCH_PROTOCOL.md) · [Research study plan](docs/RESEARCH_STUDY_PLAN.md) · [Working paper draft](docs/RESEARCH_PAPER_DRAFT.md) · [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
+## Project architecture
 
-## Offline ML security experiment
+![JAX inference benchmark architecture](assets/visuals/jax-benchmark.png)
 
-`bash scripts/repro.sh` runs the locked CPU tests, trains the small classifier and reproduces the bounded adversarial evaluation. See [experiment scope and results](docs/ROBUSTNESS.md), [threat model](docs/THREAT_MODEL.md), and [container rationale](docs/CONTAINER_DECISION.md). The HTTP demo remains synthetic; its serving behavior is not a trained-model deployment.
-
-![Five-seed digits classifier robustness results](docs/results/robustness.svg)
-
-*Existing measured result from the documented toy experiment; see the experiment scope for limitations.*
-
-The top-level Python wrappers retain existing source-tree CLI/import compatibility and contain no duplicate implementations; installed consumers use the package modules. Strict mypy and additional Ruff security/bugbear rules check the package and source tree.
-
-## Source and releases
-
-- [Latest main source ZIP](https://github.com/Kapilesh-T/jax-model-inference-benchmark/archive/refs/heads/main.zip): complete repository for source-code review.
-- [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest): versioned Python wheel, source distribution and SHA-256 checksums.
-
-The historical version 0.2.0 incorporates the post-rc5 regression fixes and matched single-logical-CPU benchmark methodology. The earlier [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is historical. See [release provenance](docs/RELEASE_0.2.0.md) for evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations. A numbered educational release is not a production-readiness or GPU-speedup claim.
+*Explanatory workflow diagram for the inference benchmark, not an execution screenshot.*
 
 ## Local serving demo
 
-Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. The service uses fixed synthetic weights, validates inputs, accepts only local Host headers, limits concurrent workers and binds only to loopback. Not production-ready; see [security scope](SECURITY.md).
+Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. This HTTP demo uses fixed synthetic weights; it is **not** the trained digits classifier and is not a trained-model deployment. It validates inputs, accepts only local Host headers, limits concurrent workers and binds only to loopback. See [security scope](SECURITY.md).
 
 ## GPU experiment
 
-[External NVIDIA benchmark data and analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are available for research context. Neither is a measured result for this repository; no GPU speedup is inferred from third-party training results.
+[External NVIDIA benchmark data and an analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are research context only, not measurements from this repository. No GPU speedup is claimed. Follow the [official JAX installation guidance](https://docs.jax.dev/en/latest/installation.html) for a compatible NVIDIA environment; do not reuse CPU dependency pins blindly.
 
-Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/en/latest/installation.html. Run with `JAX_PLATFORMS=cuda` to avoid silent CPU fallback. Record driver, GPU, package versions and raw reports. Do not reuse CPU dependency pins blindly for CUDA.
+## Releases and project links
 
-## Status
+- [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest)
+- [Changelog and historical release provenance](CHANGELOG.md) — detailed rc2–rc5 notes, commit references, CI evidence and checksums are kept here.
+- [Release provenance for v0.2.0](docs/RELEASE_0.2.0.md)
+- [CPU test workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [All GitHub Actions](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
+- [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
+- [Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID](https://orcid.org/0009-0007-7786-8739)
 
-CPU smoke tests and experiment artifacts are tracked in Actions. A small independent CPU timing exercise is documented above; full benchmark and robustness reproduction by the learner and NVIDIA GPU measurements remain pending. No GPU speedup is claimed.
+**Software citation:** Kapilesh T. (2026). *JAX Model Inference Benchmark* [Educational software]. [GitHub repository](https://github.com/Kapilesh-T/jax-model-inference-benchmark).
 
 ## Disclosure
 
-Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones.
+Initial implementation and enhancements are AI-assisted. The repository is educational software; benchmark measurements, adversarial results and security claims are limited to the stated configurations and evidence.
