@@ -1,12 +1,15 @@
 import hashlib
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from jax_model_inference_benchmark.artifact import MAX_BYTES, load_weights, save_weights
+from jax_model_inference_benchmark.artifact import (
+    MAX_BYTES, MAX_UNCOMPRESSED_BYTES, load_weights, save_weights,
+)
 from jax_model_inference_benchmark.attacks import fgsm, pgd
 from jax_model_inference_benchmark.model import accuracy, initialize, loss, train
 from scripts.train_baseline import dataset, run
@@ -29,7 +32,7 @@ def test_seeded_training_and_integrity(tmp_path):
     with pytest.raises(ValueError, match="digest"):
         load_weights(path, "wrong")
     np.savez(path, w1=np.zeros((1,)))
-    with pytest.raises(ValueError, match="names"):
+    with pytest.raises(ValueError, match="members"):
         load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
     np.savez(path, **{name: np.zeros((1,)) for name in a._fields})
     with pytest.raises(ValueError, match="array"):
@@ -79,6 +82,7 @@ def test_validation():
     with pytest.raises(ValueError):
         save_weights(Path("bad"), weights)
 
+
 def test_artifact_rejects_size_dtype_and_nonfinite(tmp_path):
     path = tmp_path / "weights.npz"
     path.write_bytes(b"x" * (MAX_BYTES + 1))
@@ -90,3 +94,16 @@ def test_artifact_rejects_size_dtype_and_nonfinite(tmp_path):
         np.savez(path, **(arrays | {"w1": invalid}))
         with pytest.raises(ValueError, match="array"):
             load_weights(path, hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def test_artifact_rejects_oversized_uncompressed_member(tmp_path):
+    path = tmp_path / "oversized.npz"
+    with ZipFile(path, "w", compression=ZIP_DEFLATED) as archive:
+        for name in ("w1.npy", "b1.npy", "w2.npy", "b2.npy"):
+            payload = (b"x" * (MAX_UNCOMPRESSED_BYTES + 1)
+                       if name == "w1.npy" else b"x")
+            archive.writestr(name, payload)
+    raw = path.read_bytes()
+    assert len(raw) < MAX_BYTES
+    with pytest.raises(ValueError, match="uncompressed size"):
+        load_weights(path, hashlib.sha256(raw).hexdigest())
