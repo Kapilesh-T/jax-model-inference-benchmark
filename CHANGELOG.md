@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add deterministic multi-restart PGD evaluation with per-example highest-loss selection; preserve the one-restart baseline by default.
+- Add a beginner-friendly developer architecture guide and a reproducible research protocol separating inference performance from classifier robustness.
 - Improve CLI diagnostics: invalid benchmark dimensions and repeat counts now produce concise argparse errors instead of Python tracebacks.
 - Document the installed and source-tree CLI, argument bounds, output files, measurement semantics and interpretation limits.
 

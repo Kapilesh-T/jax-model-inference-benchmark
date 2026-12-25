@@ -1,51 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300" role="img" aria-label="Held-out accuracy versus epsilon, five seed mean">
-<rect width="600" height="300" fill="white"/>
-<g font-family="sans-serif" font-size="12" fill="#17212b">
-<text x="62" y="18" font-size="15" font-weight="bold">Digits classification accuracy vs epsilon (five seeds)</text>
-<path d="M62 246.0H517" stroke="#dbe2ea"/>
-<text x="53" y="250.0" text-anchor="end">0%</text>
-<path d="M62 193.5H517" stroke="#dbe2ea"/>
-<text x="53" y="197.5" text-anchor="end">25%</text>
-<path d="M62 141.0H517" stroke="#dbe2ea"/>
-<text x="53" y="145.0" text-anchor="end">50%</text>
-<path d="M62 88.5H517" stroke="#dbe2ea"/>
-<text x="53" y="92.5" text-anchor="end">75%</text>
-<path d="M62 36.0H517" stroke="#dbe2ea"/>
-<text x="53" y="40.0" text-anchor="end">100%</text>
-<text x="62.0" y="266" text-anchor="middle">0.00</text>
-<text x="137.83333333333334" y="266" text-anchor="middle">0.05</text>
-<text x="213.66666666666669" y="266" text-anchor="middle">0.10</text>
-<text x="289.5" y="266" text-anchor="middle">0.15</text>
-<text x="365.33333333333337" y="266" text-anchor="middle">0.20</text>
-<text x="517.0" y="266" text-anchor="middle">0.30</text>
-<path d="M62 36V246H517" fill="none" stroke="#52606d"/>
-<text x="290" y="286" text-anchor="middle">L-infinity epsilon (normalized pixel units)</text>
-<polyline points="62.0,48.8 137.8,73.9 213.7,117.8 289.5,177.4 365.3,226.6 517.0,246.0" fill="none" stroke="#176b87" stroke-width="3"/>
-<path d="M62.0 45.8V51.9" stroke="#176b87" opacity="0.75"/>
-<circle cx="62.0" cy="48.8" r="3" fill="#176b87"/>
-<path d="M137.8 69.1V78.7" stroke="#176b87" opacity="0.75"/>
-<circle cx="137.8" cy="73.9" r="3" fill="#176b87"/>
-<path d="M213.7 111.0V124.5" stroke="#176b87" opacity="0.75"/>
-<circle cx="213.7" cy="117.8" r="3" fill="#176b87"/>
-<path d="M289.5 169.6V185.2" stroke="#176b87" opacity="0.75"/>
-<circle cx="289.5" cy="177.4" r="3" fill="#176b87"/>
-<path d="M365.3 221.8V231.5" stroke="#176b87" opacity="0.75"/>
-<circle cx="365.3" cy="226.6" r="3" fill="#176b87"/>
-<path d="M517.0 246.0V246.0" stroke="#176b87" opacity="0.75"/>
-<circle cx="517.0" cy="246.0" r="3" fill="#176b87"/>
-<polyline points="62.0,48.8 137.8,74.4 213.7,120.0 289.5,187.9 365.3,235.0 517.0,246.0" fill="none" stroke="#b45309" stroke-width="3"/>
-<path d="M62.0 45.8V51.9" stroke="#b45309" opacity="0.75"/>
-<circle cx="62.0" cy="48.8" r="3" fill="#b45309"/>
-<path d="M137.8 69.3V79.4" stroke="#b45309" opacity="0.75"/>
-<circle cx="137.8" cy="74.4" r="3" fill="#b45309"/>
-<path d="M213.7 112.7V127.3" stroke="#b45309" opacity="0.75"/>
-<circle cx="213.7" cy="120.0" r="3" fill="#b45309"/>
-<path d="M289.5 179.2V196.6" stroke="#b45309" opacity="0.75"/>
-<circle cx="289.5" cy="187.9" r="3" fill="#b45309"/>
-<path d="M365.3 231.4V238.7" stroke="#b45309" opacity="0.75"/>
-<circle cx="365.3" cy="235.0" r="3" fill="#b45309"/>
-<path d="M517.0 246.0V246.0" stroke="#b45309" opacity="0.75"/>
-<circle cx="517.0" cy="246.0" r="3" fill="#b45309"/>
-<text x="525" y="62" fill="#176b87">FGSM</text>
-<text x="525" y="81" fill="#b45309">PGD</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="390" viewBox="0 0 720 390" role="img" aria-labelledby="title desc">
+<title id="title">Held-out accuracy under FGSM and PGD attacks</title>
+<desc id="desc">Mean accuracy across five seeds for FGSM, one-start PGD and five-start PGD at six L-infinity perturbation budgets.</desc>
+<rect width="720" height="390" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#17212b">
+<text x="72" y="25" font-size="17" font-weight="bold">Digits classifier: held-out accuracy vs perturbation budget</text>
+<text x="72" y="44" font-size="11" fill="#52606d">Mean across five seeds; error bars omitted here for readability (see README table)</text>
+</g>
+<g stroke="#dbe2ea" stroke-width="1" fill="none">
+<path d="M72 70H610 M72 112H610 M72 154H610 M72 196H610 M72 238H610 M72 280H610"/>
+</g>
+<g font-family="Arial, sans-serif" font-size="11" fill="#17212b">
+<text x="62" y="284" text-anchor="end">0%</text><text x="62" y="242" text-anchor="end">20%</text>
+<text x="62" y="200" text-anchor="end">40%</text><text x="62" y="158" text-anchor="end">60%</text>
+<text x="62" y="116" text-anchor="end">80%</text><text x="62" y="74" text-anchor="end">100%</text>
+<text x="72" y="301" text-anchor="middle">0.00</text><text x="179.6" y="301" text-anchor="middle">0.05</text>
+<text x="287.2" y="301" text-anchor="middle">0.10</text><text x="394.8" y="301" text-anchor="middle">0.15</text>
+<text x="502.4" y="301" text-anchor="middle">0.20</text><text x="610" y="301" text-anchor="middle">0.30</text>
+<text x="341" y="326" text-anchor="middle" font-size="12">L-infinity epsilon (normalized pixel units)</text>
+</g>
+<path d="M72 70V280H610" stroke="#52606d" fill="none"/>
+<polyline points="72,83 179.6,108 287.2,152 394.8,211 502.4,261 610,280" fill="none" stroke="#176b87" stroke-width="3"/>
+<polyline points="72,83 179.6,108.4 287.2,154 394.8,221.9 502.4,269 610,280" fill="none" stroke="#b45309" stroke-width="3"/>
+<polyline points="72,83 179.6,108.9 287.2,154.8 394.8,225.5 502.4,271.7 610,280" fill="none" stroke="#6b4ca5" stroke-width="3"/>
+<g fill="#176b87"><circle cx="72" cy="83" r="3.5"/><circle cx="179.6" cy="108" r="3.5"/><circle cx="287.2" cy="152" r="3.5"/><circle cx="394.8" cy="211" r="3.5"/><circle cx="502.4" cy="261" r="3.5"/><circle cx="610" cy="280" r="3.5"/></g>
+<g fill="#b45309"><circle cx="72" cy="83" r="3.5"/><circle cx="179.6" cy="108.4" r="3.5"/><circle cx="287.2" cy="154" r="3.5"/><circle cx="394.8" cy="221.9" r="3.5"/><circle cx="502.4" cy="269" r="3.5"/><circle cx="610" cy="280" r="3.5"/></g>
+<g fill="#6b4ca5"><circle cx="72" cy="83" r="3.5"/><circle cx="179.6" cy="108.9" r="3.5"/><circle cx="287.2" cy="154.8" r="3.5"/><circle cx="394.8" cy="225.5" r="3.5"/><circle cx="502.4" cy="271.7" r="3.5"/><circle cx="610" cy="280" r="3.5"/></g>
+<g font-family="Arial, sans-serif" font-size="12">
+<path d="M105 350H135" stroke="#176b87" stroke-width="3"/><text x="142" y="354" fill="#17212b">FGSM</text>
+<path d="M230 350H260" stroke="#b45309" stroke-width="3"/><text x="267" y="354" fill="#17212b">PGD-1</text>
+<path d="M355 350H385" stroke="#6b4ca5" stroke-width="3"/><text x="392" y="354" fill="#17212b">PGD-5</text>
+</g>
+</svg>

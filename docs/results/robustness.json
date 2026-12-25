@@ -283,5 +283,6 @@
   "pgd_steps": 10,
   "norm": "L-infinity",
   "threat": "untargeted white-box",
-  "epochs": 160
+  "epochs": 160,
+  "pgd_restarts": 1
 }

@@ -21,3 +21,11 @@ taskset -c "$cpu" python benchmark.py --repeats 10 --output results/repro/benchm
 taskset -c "$cpu" python -m scripts.train_baseline --output results/repro/baseline.json
 taskset -c "$cpu" python -m scripts.eval_robustness --output results/repro/robustness.json
 python -m scripts.compare_metrics results/repro/robustness.json docs/results/robustness.json
+
+# The CI mode also executes the predeclared follow-up with independent
+# split, initialization and attack random streams.
+if [[ "${1:-}" == "--ci" ]]; then
+    taskset -c "$cpu" python -m scripts.eval_independent_streams \
+        --replicates 20 --master-seed 20261225 \
+        --output results/research/independent-streams-20-replicates.json
+fi

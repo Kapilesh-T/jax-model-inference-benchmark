@@ -22,6 +22,7 @@ def test_recorded_results_pass(reference):
     ("norm", "L2"),
     ("threat", "different threat model"),
     ("pgd_steps", 11),
+    ("pgd_restarts", 3),
 ])
 def test_configuration_drift_rejected(reference, key, value):
     actual = copy.deepcopy(reference)
