@@ -51,6 +51,18 @@ JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   --output results/research/robustness-5-restarts.json
 ```
 
+### Independent-stream follow-up (20 paired repetitions)
+
+The larger follow-up uses separate deterministic seed streams for data splitting, model initialization and attack randomness. Each PGD-1/PGD-5 comparison shares the same model, test split and first attack key.
+
+| Epsilon | PGD-1 mean accuracy | PGD-5 mean accuracy | Mean paired difference | Positive repetitions |
+|---:|---:|---:|---:|---:|
+| 0.10 | 60.60% | 60.08% | 0.51 pp | 17/20 |
+| 0.15 | 28.14% | 26.19% | 1.94 pp | 20/20 |
+| 0.20 | 5.15% | 3.49% | 1.67 pp | 20/20 |
+
+These are descriptive results. All repetitions reuse the same finite digits dataset with overlapping splits; they are not 20 independently sampled datasets. The full protocol, limitations and report checksums are in [INDEPENDENT_STREAMS_FOLLOWUP.md](docs/INDEPENDENT_STREAMS_FOLLOWUP.md). The report is retained in [CI run 51815142005](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51815142005); external independent reproduction remains pending.
+
 The evaluator trains each seed's model and evaluates the held-out split; a separate manual training step is not required. The exact five-seed report is [robustness-5-restarts.json](docs/results/robustness-5-restarts.json). The full experiment description, paired per-seed differences, threat model, provenance and limitations are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). The larger predeclared follow-up with independent split, initialization and attack random streams is specified in [docs/INDEPENDENT_STREAMS_FOLLOWUP.md](docs/INDEPENDENT_STREAMS_FOLLOWUP.md); its 20-replicate run completed in [CI run 51815142005](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51815142005). The run artifact retains the per-replicate seed and metric report; external independent reproduction remains pending. The one-start reference is preserved in [robustness.json](docs/results/robustness.json).
 
 ### What this demonstrates — and what it does not
@@ -59,7 +71,7 @@ The evaluator trains each seed's model and evaluates the held-out split; a separ
 
 **Does not demonstrate:** universal JIT speedups, GPU performance, production security, certified robustness, a novel attack or defense, or independent research.
 
-This is a small educational experiment on one 8×8 digits dataset and one MLP. Five seeds do not support broad statistical conclusions. PGD-5 is a limited empirical probe, not a worst-case guarantee or a substitute for stronger evaluations such as AutoAttack. Independent reproduction and review remain important.
+This is a small educational experiment on one 8×8 digits dataset and one MLP. The original five-seed analysis is descriptive; the 20-repetition follow-up still reuses one finite dataset and does not establish population-level generalization. PGD-5 is a limited empirical probe, not a worst-case guarantee or a substitute for stronger evaluations such as AutoAttack. Independent reproduction and review remain important.
 
 ## CPU inference benchmark
 
