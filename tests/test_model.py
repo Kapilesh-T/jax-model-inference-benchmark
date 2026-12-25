@@ -11,7 +11,9 @@ from jax_model_inference_benchmark.artifact import (
     MAX_BYTES, MAX_UNCOMPRESSED_BYTES, load_weights, save_weights,
 )
 from jax_model_inference_benchmark.attacks import fgsm, pgd
-from jax_model_inference_benchmark.model import accuracy, initialize, logits as jax_model_logits, loss, train
+from jax_model_inference_benchmark.model import (
+    accuracy, initialize, logits as jax_model_logits, loss, train,
+)
 from scripts.train_baseline import dataset, run
 
 
