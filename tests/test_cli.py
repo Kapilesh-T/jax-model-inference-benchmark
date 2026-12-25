@@ -29,3 +29,29 @@ def test_cli_reports(tmp_path, monkeypatch, capsys):
     else:
         assert environment["cpu_affinity"] is None
         assert environment["available_logical_cpu_count"] is None
+
+
+def test_cli_rejects_out_of_range_dimensions_cleanly(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["jax-benchmark", "--batch", "0"])
+    try:
+        main()
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("invalid dimensions should be rejected")
+    captured = capsys.readouterr()
+    assert "Dimensions must be between 1 and 2048" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_cli_rejects_out_of_range_repeats_cleanly(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["jax-benchmark", "--repeats", "1001"])
+    try:
+        main()
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("invalid repeat count should be rejected")
+    captured = capsys.readouterr()
+    assert "Repeats must be between 1 and 1000" in captured.err
+    assert "Traceback" not in captured.err
