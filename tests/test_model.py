@@ -61,6 +61,12 @@ def test_perturbation_scope(epsilon):
             np.testing.assert_array_equal(result, x)
 
 
+def _per_example_loss(weights, values, labels):
+    return -jax.nn.log_softmax(
+        jax_model_logits(weights, values)
+    )[jnp.arange(values.shape[0]), labels]
+
+
 def test_pgd_restarts_select_highest_loss_per_example_and_include_baseline():
     weights = initialize(7)
     x = jnp.full((4, 64), .4)
@@ -69,24 +75,56 @@ def test_pgd_restarts_select_highest_loss_per_example_and_include_baseline():
     restart_keys = (key,) + tuple(jax.random.split(key, 2))
     candidates = [pgd(weights, x, labels, .2, restart_key, steps=4)
                   for restart_key in restart_keys]
-
-    def per_example_loss(values):
-        return -jax.nn.log_softmax(
-            jax_model_logits(weights, values)
-        )[jnp.arange(values.shape[0]), labels]
-
-    expected = np.max(np.stack([np.asarray(per_example_loss(item))
+    expected = np.max(np.stack([np.asarray(_per_example_loss(weights, item, labels))
                                 for item in candidates]), axis=0)
     single = pgd(weights, x, labels, .2, key, steps=4)
     combined = pgd(weights, x, labels, .2, key, steps=4, restarts=3)
-    np.testing.assert_allclose(per_example_loss(combined), expected, atol=1e-6)
+    np.testing.assert_allclose(
+        _per_example_loss(weights, combined, labels), expected, atol=1e-6
+    )
     np.testing.assert_array_equal(
         combined, pgd(weights, x, labels, .2, key, steps=4, restarts=3)
     )
-    assert np.all(np.asarray(per_example_loss(combined))
-                  >= np.asarray(per_example_loss(single)) - 1e-6)
+    assert np.all(np.asarray(_per_example_loss(weights, combined, labels))
+                  >= np.asarray(_per_example_loss(weights, single, labels)) - 1e-6)
     assert np.max(np.abs(combined - x)) <= .2 + 1e-6
     assert np.min(combined) >= 0 and np.max(combined) <= 1
+
+
+def test_pgd_selected_loss_never_falls_below_clean_input():
+    weights = initialize(11)
+    x = jnp.full((4, 64), .4)
+    labels = jnp.array([0, 1, 2, 3])
+    result = pgd(weights, x, labels, .2, jax.random.PRNGKey(31), steps=4, restarts=3)
+    assert np.all(np.asarray(_per_example_loss(weights, result, labels))
+                  >= np.asarray(_per_example_loss(weights, x, labels)) - 1e-6)
+
+
+def test_pgd_tracks_random_start_and_every_intermediate_iterate(monkeypatch):
+    import jax_model_inference_benchmark.attacks as attacks
+
+    weights = initialize(13)
+    x = jnp.full((2, 64), .5)
+    labels = jnp.array([0, 1])
+    evaluated = [x]
+    outputs = []
+
+    def controlled_step(_weights, candidate, _x, _labels, _epsilon, _step):
+        evaluated.append(candidate)
+        index = len(outputs)
+        values = jnp.array([0.0, 1.0]) if index == 0 else jnp.array([.5, .5])
+        result = candidate.at[:, 0].set(values)
+        outputs.append(result)
+        evaluated.append(result)
+        return result
+
+    monkeypatch.setattr(attacks, "_pgd_step", controlled_step)
+    selected = pgd(weights, x, labels, .5, jax.random.PRNGKey(17), steps=2)
+    selected_losses = np.asarray(_per_example_loss(weights, selected, labels))
+    for candidate in evaluated:
+        candidate_losses = np.asarray(_per_example_loss(weights, candidate, labels))
+        assert np.all(selected_losses >= candidate_losses - 1e-6)
+    assert len(outputs) == 2
 
 
 def test_gradient_finite_difference():

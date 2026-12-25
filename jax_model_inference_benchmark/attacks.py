@@ -29,27 +29,45 @@ def _per_example_loss(weights: Weights, candidate: jax.Array,
     return -log_probabilities[jnp.arange(candidate.shape[0]), labels]
 
 
+def _select_higher_loss(weights: Weights, candidate: jax.Array,
+                        labels: jax.Array, best_candidate: jax.Array,
+                        best_losses: jax.Array) -> tuple[jax.Array, jax.Array]:
+    """Keep the highest-loss candidate independently for every example."""
+    candidate_losses = _per_example_loss(weights, candidate, labels)
+    improved = candidate_losses > best_losses
+    return (jnp.where(improved[:, None], candidate, best_candidate),
+            jnp.maximum(best_losses, candidate_losses))
+
+
 def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
         key: jax.Array, steps: int = 10, restarts: int = 1) -> jax.Array:
     """Run PGD and retain the highest-loss candidate per example.
 
-    The supplied key is always the first restart. Additional restarts are
-    deterministically derived from it, making multi-restart evaluation paired
-    with the original one-restart baseline.
+    The clean input, every random start, and every post-update iterate are
+    candidates. The supplied key is always the first restart; additional
+    restarts are deterministically derived from it, preserving paired starts.
     """
     if (not 0 <= epsilon <= 1 or type(steps) is not int or not 1 <= steps <= 100
             or type(restarts) is not int or not 1 <= restarts <= 20):
         raise ValueError("epsilon, steps, or restarts out of range")
-    keys = (key,) if restarts == 1 else (key,) + tuple(jax.random.split(key, restarts - 1))
+
+    # Include the unperturbed input as a valid candidate. This guarantees that
+    # the selected attack cannot have higher accuracy merely because every
+    # sampled adversarial candidate happened to increase the loss less.
     best_candidate = x
-    best_losses = jnp.full((x.shape[0],), -jnp.inf, dtype=x.dtype)
+    best_losses = _per_example_loss(weights, x, labels)
+
+    keys = ((key,) if restarts == 1
+            else (key,) + tuple(jax.random.split(key, restarts - 1)))
     for restart_key in keys:
         delta = jax.random.uniform(restart_key, x.shape, minval=-epsilon, maxval=epsilon)
         candidate = _project(x + delta, x, epsilon)
+        best_candidate, best_losses = _select_higher_loss(
+            weights, candidate, labels, best_candidate, best_losses
+        )
         for _ in range(steps):
             candidate = _pgd_step(weights, candidate, x, labels, epsilon, epsilon / 4)
-        candidate_losses = _per_example_loss(weights, candidate, labels)
-        improved = candidate_losses > best_losses
-        best_candidate = jnp.where(improved[:, None], candidate, best_candidate)
-        best_losses = jnp.maximum(best_losses, candidate_losses)
+            best_candidate, best_losses = _select_higher_loss(
+                weights, candidate, labels, best_candidate, best_losses
+            )
     return best_candidate
