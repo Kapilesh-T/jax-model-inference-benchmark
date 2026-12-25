@@ -66,7 +66,7 @@ The documentation is organized as a progression rather than a list of disconnect
 5. **Understand adversarial evaluation:** [Threat model](docs/THREAT_MODEL.md) and [robustness report](docs/ROBUSTNESS.md).
 6. **Plan experiments:** [Research protocol](docs/RESEARCH_PROTOCOL.md).
 
-**PDF notebook:** The [Documentation PDF workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/learning-guide-pdf.yml) builds a formatted PDF from the maintained learning guide and publishes it as a downloadable workflow artifact. Open the latest successful run and download the `jax-learning-guide` artifact.
+**PDF notebook:** [Download the JAX Model Inference Benchmark Learning Guide (PDF)](docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf) directly from this repository. The PDF is generated from the version-controlled [learning guide](docs/LEARNING_GUIDE.md). The [PDF build workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/learning-guide-pdf.yml) validates the generated document.
 
 ## Research scope
 
