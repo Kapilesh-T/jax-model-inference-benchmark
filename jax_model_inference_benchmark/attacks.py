@@ -40,20 +40,15 @@ def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
             or type(restarts) is not int or not 1 <= restarts <= 20):
         raise ValueError("epsilon, steps, or restarts out of range")
     keys = (key,) if restarts == 1 else tuple(jax.random.split(key, restarts))
-    best_candidate: jax.Array | None = None
-    best_losses: jax.Array | None = None
+    best_candidate = x
+    best_losses = jnp.full((x.shape[0],), -jnp.inf, dtype=x.dtype)
     for restart_key in keys:
         delta = jax.random.uniform(restart_key, x.shape, minval=-epsilon, maxval=epsilon)
         candidate = _project(x + delta, x, epsilon)
         for _ in range(steps):
             candidate = _pgd_step(weights, candidate, x, labels, epsilon, epsilon / 4)
         candidate_losses = _per_example_loss(weights, candidate, labels)
-        if best_candidate is None or best_losses is None:
-            best_candidate, best_losses = candidate, candidate_losses
-        else:
-            improved = candidate_losses > best_losses
-            best_candidate = jnp.where(improved[:, None], candidate, best_candidate)
-            best_losses = jnp.maximum(best_losses, candidate_losses)
-    if best_candidate is None:
-        raise RuntimeError("PGD requires at least one restart")
+        improved = candidate_losses > best_losses
+        best_candidate = jnp.where(improved[:, None], candidate, best_candidate)
+        best_losses = jnp.maximum(best_losses, candidate_losses)
     return best_candidate
