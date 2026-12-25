@@ -51,7 +51,7 @@ JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   --output results/research/robustness-5-restarts.json
 ```
 
-The evaluator trains each seed's model and evaluates the held-out split; a separate manual training step is not required. The exact five-seed report is [robustness-5-restarts.json](docs/results/robustness-5-restarts.json). The full experiment description, paired per-seed differences, threat model, provenance and limitations are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). The one-start reference is preserved in [robustness.json](docs/results/robustness.json).
+The evaluator trains each seed's model and evaluates the held-out split; a separate manual training step is not required. The exact five-seed report is [robustness-5-restarts.json](docs/results/robustness-5-restarts.json). The full experiment description, paired per-seed differences, threat model, provenance and limitations are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). The larger predeclared follow-up with independent split, initialization and attack random streams is specified in [docs/INDEPENDENT_STREAMS_FOLLOWUP.md](docs/INDEPENDENT_STREAMS_FOLLOWUP.md); its 20-replicate run is tracked as a separate CI job. The one-start reference is preserved in [robustness.json](docs/results/robustness.json).
 
 ### What this demonstrates — and what it does not
 
