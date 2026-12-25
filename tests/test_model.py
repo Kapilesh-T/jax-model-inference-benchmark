@@ -11,7 +11,7 @@ from jax_model_inference_benchmark.artifact import (
     MAX_BYTES, MAX_UNCOMPRESSED_BYTES, load_weights, save_weights,
 )
 from jax_model_inference_benchmark.attacks import fgsm, pgd
-from jax_model_inference_benchmark.model import accuracy, initialize, loss, train
+from jax_model_inference_benchmark.model import accuracy, initialize, logits as jax_model_logits, loss, train
 from scripts.train_baseline import dataset, run
 
 
@@ -59,6 +59,31 @@ def test_perturbation_scope(epsilon):
             np.testing.assert_array_equal(result, x)
 
 
+def test_pgd_restarts_select_highest_loss_per_example():
+    weights = initialize(7)
+    x = jnp.full((4, 64), .4)
+    labels = jnp.array([0, 1, 2, 3])
+    key = jax.random.PRNGKey(19)
+    restart_keys = jax.random.split(key, 3)
+    candidates = [pgd(weights, x, labels, .2, restart_key, steps=4)
+                  for restart_key in restart_keys]
+    combined = pgd(weights, x, labels, .2, key, steps=4, restarts=3)
+
+    def per_example_loss(values):
+        return -jax.nn.log_softmax(
+            jax_model_logits(weights, values)
+        )[jnp.arange(values.shape[0]), labels]
+
+    expected = np.max(np.stack([np.asarray(per_example_loss(item))
+                                for item in candidates]), axis=0)
+    np.testing.assert_allclose(per_example_loss(combined), expected, atol=1e-6)
+    np.testing.assert_array_equal(
+        combined, pgd(weights, x, labels, .2, key, steps=4, restarts=3)
+    )
+    assert np.max(np.abs(combined - x)) <= .2 + 1e-6
+    assert np.min(combined) >= 0 and np.max(combined) <= 1
+
+
 def test_gradient_finite_difference():
     weights = initialize(3)
     x = jnp.full((1, 64), .4)
@@ -77,6 +102,10 @@ def test_validation():
         fgsm(weights, x, y, -1)
     with pytest.raises(ValueError):
         pgd(weights, x, y, .1, jax.random.PRNGKey(0), 0)
+    with pytest.raises(ValueError):
+        pgd(weights, x, y, .1, jax.random.PRNGKey(0), restarts=0)
+    with pytest.raises(ValueError):
+        pgd(weights, x, y, .1, jax.random.PRNGKey(0), restarts=21)
     with pytest.raises(ValueError):
         train(x, y, 0, 0)
     with pytest.raises(ValueError):
