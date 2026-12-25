@@ -23,11 +23,15 @@ def dataset(seed):
     return tuple(jnp.asarray(part) for part in parts)
 
 
-def run(seed, epochs, output=None):
+def run(seed, epochs, output=None, init_seed=None):
+    """Train on split seed; optionally use a separately controlled init seed."""
     x_train, x_test, y_train, y_test = dataset(seed)
-    weights = train(x_train, y_train, seed, epochs)
-    metrics = {"seed": seed, "epochs": epochs, "train_n": len(x_train),
-               "test_n": len(x_test), "clean_accuracy": accuracy(weights, x_test, y_test),
+    effective_init_seed = seed if init_seed is None else init_seed
+    weights = train(x_train, y_train, effective_init_seed, epochs)
+    metrics = {"seed": seed, "split_seed": seed,
+               "initialization_seed": effective_init_seed,
+               "epochs": epochs, "train_n": len(x_train), "test_n": len(x_test),
+               "clean_accuracy": accuracy(weights, x_test, y_test),
                "train_accuracy": accuracy(weights, x_train, y_train),
                "python": platform.python_version(), "jax": jax.__version__,
                "numpy": np.__version__, "scikit_learn": sklearn.__version__,
@@ -35,7 +39,7 @@ def run(seed, epochs, output=None):
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
         save_weights(output.with_suffix(".npz"), weights)
-        output.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(metrics, indent=2) + "\\n", encoding="utf-8")
     return metrics, weights, x_test, y_test
 
 
