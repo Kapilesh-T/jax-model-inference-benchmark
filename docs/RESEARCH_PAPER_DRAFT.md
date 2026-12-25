@@ -2,14 +2,14 @@
 
 **Author:** Kapilesh T  
 **Affiliation:** To be confirmed by the author  
-**Manuscript status:** Internal working draft; not ready for submission or public preprint  
-**Version:** 0.1
+**Manuscript status:** Working draft; not ready for submission or public preprint  
+**Version:** 0.2
 
-> **Research-integrity notice:** This draft distinguishes previously recorded one-start measurements from the planned five-start experiment. The five-start results section must not be completed until the CI run has finished and its raw JSON has been inspected. This work does not claim a novel attack, defense, or certified robustness result.
+> **Research-integrity notice:** This is a small exploratory case study, not a novel attack or defense. Results are limited to the model, dataset, threat model and attack settings below. AI assistance was used in the software and writing workflow; the author must independently verify the code, numerical results, references and final manuscript.
 
 ## Abstract
 
-Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study is designed as a reproducibility-focused case study of gradient-based robustness evaluation in JAX. It examines a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset and compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model. The planned extension compares one-start PGD with a paired five-start configuration that retains the original random start and selects the highest-cross-entropy candidate independently for each example. Five stratified split/initialization seeds and six perturbation budgets are used. **The five-start experiment and paired analysis are pending; no conclusion about their effect is made in this draft.** The study is limited to a small educational model and is not a general robustness benchmark.
+Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study presents a reproducibility-focused case study of gradient-based robustness evaluation in JAX using a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset. It compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model, and evaluates one-start against paired five-start PGD. Five stratified split/initialization seeds and six perturbation budgets are used. The supplied random key is retained as the first start in the five-start configuration, and the candidate with the highest cross-entropy is selected independently for each example. Across five seeds, clean mean accuracy was 93.89%. Relative to one-start PGD, five-start PGD reduced mean held-out accuracy by 0.22, 0.39, 1.72 and 1.28 percentage points at epsilon values 0.05, 0.10, 0.15 and 0.20, respectively; both configurations reached 0% accuracy at epsilon 0.30. These are modest descriptive differences from a small educational model, not a general robustness claim or a certified evaluation.
 
 **Keywords:** adversarial machine learning; FGSM; projected gradient descent; JAX; model robustness; reproducibility
 
@@ -33,23 +33,23 @@ The scikit-learn digits dataset contains 1,797 samples represented as 8×8 image
 - **RQ2:** How does paired five-start PGD change held-out accuracy relative to one-start PGD?
 - **RQ3:** How consistent are the results across the five existing split/initialization seeds?
 
-The five-start selection rule is expected to produce per-example cross-entropy no lower than its shared first restart. This is an implementation invariant. It does not guarantee lower classification accuracy. The empirical expectation that five-start PGD will reduce or maintain accuracy is tested and reported without changing the selection rule after observing results.
+The five-start selection rule produces per-example cross-entropy no lower than its shared first restart. This is an implementation invariant, not an empirical discovery. It does not guarantee lower classification error because cross-entropy maximization and the 0/1 misclassification indicator are different objectives. The empirical expectation that five-start PGD will reduce or maintain accuracy is tested without changing the selection rule after observing results.
 
 ## 4. Methods
 
 ### 4.1 Dataset and preprocessing
 
-The experiment uses scikit-learn's bundled `load_digits` dataset: 1,797 grayscale images, each represented by 64 pixel values corresponding to an 8×8 image. Pixel values are divided by 16 and represented as float32 values in [0,1]. Each seed uses a stratified 80/20 train/test split.
+The experiment uses scikit-learn's bundled `load_digits` dataset: 1,797 grayscale images, each represented by 64 pixel values corresponding to an 8×8 image. Pixel values are divided by 16 and represented as float32 values in [0,1]. Each seed uses a stratified 80/20 train/test split, yielding 1,437 training and 360 test examples.
 
 ### 4.2 Classifier
 
-The model is a fully connected 64→32→10 network with a tanh hidden activation. It is trained using cross-entropy and full-batch gradient descent for 160 update steps with a learning rate of 0.2. The five existing seeds (42–46) control both the train/test split and weight initialization; these two sources of variability are therefore not independently estimated.
+The model is a fully connected 64→32→10 network with a tanh hidden activation. It is trained using cross-entropy and full-batch gradient descent for 160 update steps with a learning rate of 0.2. The five seeds (42–46) control both the train/test split and weight initialization; these two sources of variability are therefore not independently estimated.
 
 ### 4.3 Threat model and attacks
 
 The threat model is untargeted, white-box evasion under an L-infinity perturbation budget. Inputs are clipped to [0,1]. The evaluated epsilon values are 0, 0.05, 0.10, 0.15, 0.20 and 0.30.
 
-FGSM applies one gradient-sign step. PGD applies ten projected gradient-sign steps with step size epsilon/4 and a uniform random start. The planned multi-start configuration uses five starts. The supplied PRNG key is the first start in both one-start and five-start runs; four additional starts are derived deterministically. For each example, the candidate with the highest cross-entropy loss is retained.
+FGSM applies one gradient-sign step. PGD applies ten projected gradient-sign steps with step size epsilon/4 and a uniform random start. The one-start and five-start configurations use the same supplied PRNG key as the first random start. Four additional starts are deterministically derived for the five-start configuration. For each example, the candidate with the highest cross-entropy loss is retained.
 
 ### 4.4 Metrics and analysis
 
@@ -57,48 +57,59 @@ The primary outcome is held-out classification accuracy. Results are reported pe
 
 `accuracy(PGD-1) - accuracy(PGD-5)`
 
-A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive. The full per-seed JSON reports are retained.
+A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive, with no significance test or generalization claim. The full per-seed JSON reports are retained.
 
 ### 4.5 Reproducibility
 
-The reference environment is Python 3.12, JAX 0.12.1, NumPy 2.5.5 and scikit-learn 1.10.0 on CPU. The repository contains a hash-locked dependency setup, regression tests and a one-command reproduction script. The exact commit, workflow run and artifact checksum must accompany the new five-start report.
+The reference environment is Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5 and scikit-learn 1.10.0 on CPU. The five-start run was executed in GitHub Actions on an AMD EPYC 9V45 virtualized CPU runner, with the process pinned to one logical CPU and BLAS/OpenMP thread counts set to one. The repository contains a hash-locked dependency setup, regression tests and a one-command reproduction script.
+
+The completed run is commit `97718263e2823f71e385bd447c2f0833f6fd46e9`, GitHub Actions run [51805983923](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51805983923). The artifact SHA-256 is `e3c53451f615cf537079e89fb49abdac8852fad81784b1a34df7b2e8e7aef0e7`; the extracted five-start report hash in its manifest is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`.
 
 ## 5. Results
 
-### 5.1 Existing one-start reference
+### 5.1 One-start reference and five-start evaluation
 
-The repository's existing five-seed reference reports a clean mean accuracy of 93.89% (population standard deviation 1.44 percentage points). The recorded one-start attack results are:
+The existing five-seed reference reports clean mean accuracy of 93.89% (population standard deviation 1.44 percentage points). Table 1 compares FGSM, one-start PGD and five-start PGD. Values are mean ± population standard deviation across five seeds.
 
-| Epsilon | FGSM mean accuracy | PGD-1 mean accuracy |
-|---:|---:|---:|
-| 0.00 | 93.89% | 93.89% |
-| 0.05 | 81.94% | 81.72% |
-| 0.10 | 61.06% | 60.00% |
-| 0.15 | 32.67% | 27.67% |
-| 0.20 | 9.22% | 5.22% |
-| 0.30 | 0.00% | 0.00% |
+| Epsilon | FGSM | PGD-1 | PGD-5 |
+|---:|---:|---:|---:|
+| 0.00 | 93.89% ± 1.44 pp | 93.89% ± 1.44 pp | 93.89% ± 1.44 pp |
+| 0.05 | 81.94% ± 2.30 pp | 81.72% ± 2.40 pp | 81.50% ± 2.43 pp |
+| 0.10 | 61.06% ± 3.21 pp | 60.00% ± 3.47 pp | 59.61% ± 3.46 pp |
+| 0.15 | 32.67% ± 3.70 pp | 27.67% ± 4.14 pp | 25.94% ± 3.95 pp |
+| 0.20 | 9.22% ± 2.30 pp | 5.22% ± 1.72 pp | 3.94% ± 1.55 pp |
+| 0.30 | 0.00% ± 0.00 pp | 0.00% ± 0.00 pp | 0.00% ± 0.00 pp |
 
-These are previously committed measurements, not results newly generated for this manuscript.
+### 5.2 Paired per-seed differences
 
-### 5.2 Five-start PGD and paired comparison
+Table 2 reports PGD-1 accuracy minus PGD-5 accuracy in percentage points. Positive values mean lower accuracy under PGD-5.
 
-**Pending.** Insert the exact per-seed five-start results, aggregate accuracy, paired differences, environment metadata and artifact reference only after inspecting the completed CI artifact. Do not estimate or fabricate these values.
+| Epsilon | Seed 42 | Seed 43 | Seed 44 | Seed 45 | Seed 46 | Mean ± population SD |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.05 | 0.28 | 0.28 | 0.00 | 0.28 | 0.28 | 0.22 ± 0.11 |
+| 0.10 | 0.83 | 0.56 | 0.28 | 0.00 | 0.28 | 0.39 ± 0.28 |
+| 0.15 | 1.94 | 1.67 | 2.22 | 2.22 | 0.56 | 1.72 ± 0.62 |
+| 0.20 | 1.39 | 2.78 | 0.28 | 0.56 | 1.39 | 1.28 ± 0.87 |
+
+Five-start PGD produced lower accuracy than one-start PGD in four of five seeds at epsilon 0.05 and 0.10, and in all five seeds at epsilon 0.15 and 0.20. At epsilon 0.30, both configurations reached 0% accuracy. The largest mean paired difference was 1.72 percentage points at epsilon 0.15.
 
 ## 6. Discussion
 
-**Pending the five-start experiment.** The discussion must distinguish changes in cross-entropy from changes in classification accuracy. It must also explain any epsilon values where the five-start result does not reduce accuracy and avoid treating five-start PGD as a worst-case guarantee.
+The paired experiment shows that adding four deterministic random starts produced a modest additional reduction in held-out accuracy for this classifier at epsilon 0.05–0.20. The effect was small at epsilon 0.05 and 0.10, larger at epsilon 0.15 and 0.20, and absent at epsilon 0.30 because both configurations already reached zero measured accuracy. The same model weights, test split, epsilon and first random start were used in each paired comparison, so the observed differences are attributable to the additional PGD candidates within this implementation and run.
+
+This result does not establish that five-start PGD finds worst-case adversarial examples. Selecting the candidate with the highest cross-entropy does not guarantee that its 0/1 classification error is greater for every example. Fixed-step PGD can also be sensitive to step size and objective choice; AutoAttack addresses a broader evaluation problem using diverse attacks [3]. Accordingly, these results should be interpreted as a controlled educational comparison, not a defense evaluation or security certification.
 
 ## 7. Limitations and threats to validity
 
-The dataset is small and low-resolution; only one small MLP is evaluated. The five seeds jointly vary split and initialization, so their effects cannot be separated. PGD uses ten steps and a limited number of random starts. No AutoAttack, black-box, transfer, adaptive, or certified evaluation is performed. No adversarial training or defense is studied. CPU measurements do not establish GPU behavior. The experiment is a reproducible run on one software stack, not independent replication. AI assistance was used in the software and writing workflow; the author remains responsible for checking the code, results, citations and final text.
+The dataset is small and low-resolution; only one small MLP is evaluated. The five seeds jointly vary split and initialization, so their effects cannot be separated. PGD uses ten steps and only five random starts. No AutoAttack, black-box, transfer, adaptive, or certified evaluation is performed. No adversarial training or defense is studied. CPU measurements do not establish GPU behavior. The experiment is a reproducible run on one software stack, not independent replication. Five seeds are insufficient for broad statistical claims. AI assistance was used in the software and writing workflow; the author remains responsible for checking the code, results, citations and final text.
 
 ## 8. Conclusion
 
-**Pending.** Write only after the five-start results and paired analysis have been verified. The conclusion must remain limited to this dataset, model, threat model and attack configuration.
+For the specified 8×8 digits dataset and small JAX classifier, five-start PGD produced slightly lower held-out accuracy than paired one-start PGD at epsilon 0.05–0.20. The mean paired reduction ranged from 0.22 to 1.72 percentage points, while both configurations reached zero accuracy at epsilon 0.30. The result demonstrates why random-start policy should be documented in empirical attack evaluations, but it is limited to this model and protocol. It does not establish a new attack, a defense, general model vulnerability or certified robustness.
 
 ## Data and code availability
 
-Source code, experiment protocol and the existing one-start reference are available at: https://github.com/Kapilesh-T/jax-model-inference-benchmark
+Source code, experiment protocol, one-start reference and five-start per-seed report are available at: https://github.com/Kapilesh-T/jax-model-inference-benchmark
 
 ## References
 
