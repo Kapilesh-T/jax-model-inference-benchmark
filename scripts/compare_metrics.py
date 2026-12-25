@@ -58,6 +58,11 @@ def compare(actual, expected, tolerance=0.02):
     for key in ("pgd_steps", "epochs", "norm", "threat"):
         if actual[key] != expected[key]:
             raise ValueError(f"experiment configuration changed: {key}")
+    actual_restarts = actual.get("pgd_restarts", 1)
+    expected_restarts = expected.get("pgd_restarts", 1)
+    if (type(actual_restarts) is not int or not 1 <= actual_restarts <= 20
+            or actual_restarts != expected_restarts):
+        raise ValueError("experiment configuration changed: pgd_restarts")
     _validate_report(actual)
     _validate_report(expected)
     for new, old in zip(actual["trials"], expected["trials"], strict=True):
