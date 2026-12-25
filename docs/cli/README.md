@@ -45,6 +45,18 @@ The matrix operation is `X @ W + b`, with shapes `(batch, width) @ (width, outpu
 
 Invalid dimensions and repeat counts are rejected by argparse with a concise error and exit status 2. The benchmark does not expose a device-selection flag. JAX selects the available backend according to its installation and environment; inspect the `devices` field in the JSON report. The committed CI configuration explicitly sets `JAX_PLATFORMS=cpu`.
 
+## Robustness evaluator
+
+The separate offline classifier experiment has its own command:
+
+```sh
+python -m scripts.eval_robustness --output results/robustness.json
+python -m scripts.eval_robustness --restarts 5 --output results/robustness-5-restarts.json
+python -m scripts.eval_robustness --smoke --restarts 2
+```
+
+`--restarts` accepts 1–20 PGD random starts per epsilon and defaults to 1, preserving the checked-in reference experiment. With multiple starts, the evaluator selects the highest cross-entropy candidate independently for each test example. The output records the restart count, and the metric comparator rejects comparisons across different restart configurations. This experiment is separate from the dense inference benchmark and may take longer as the restart count increases.
+
 ## Output
 
 The command always prints a JSON report to standard output. If `--output DIR` is supplied, it also creates:
