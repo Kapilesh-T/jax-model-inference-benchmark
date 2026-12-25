@@ -120,7 +120,7 @@ def main():
     args = parser.parse_args()
     result = evaluate(args.replicates, args.master_seed, epochs=args.epochs, steps=args.steps)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result["summary"], indent=2))
 
 

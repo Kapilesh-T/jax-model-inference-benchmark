@@ -39,7 +39,7 @@ def run(seed, epochs, output=None, init_seed=None):
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
         save_weights(output.with_suffix(".npz"), weights)
-        output.write_text(json.dumps(metrics, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     return metrics, weights, x_test, y_test
 
 
