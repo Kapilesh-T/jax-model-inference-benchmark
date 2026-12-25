@@ -30,7 +30,14 @@ jobs:
       - name: Reproduce trained-model robustness metrics
         run: bash scripts/repro.sh --ci
       - name: Run paired five-restart PGD research evaluation
-        run: python -m scripts.eval_robustness --restarts 5 --output results/research/robustness-5-restarts.json
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          BLIS_NUM_THREADS: '1'
+        run: |
+          cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
+          taskset -c "$cpu" python -m scripts.eval_robustness --restarts 5 --output results/research/robustness-5-restarts.json
       - name: Repeat CPU benchmark in five fresh processes
         env:
           OPENBLAS_NUM_THREADS: '1'
