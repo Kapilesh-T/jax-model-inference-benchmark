@@ -11,10 +11,10 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
 from reportlab.platypus import (
     PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table,
     TableStyle,
@@ -59,6 +59,33 @@ def footer(canvas, doc):
     canvas.drawString(18*mm, 10*mm, "JAX Model Inference Benchmark • Learning notebook")
     canvas.drawRightString(w-18*mm, 10*mm, f"Page {doc.page}")
     canvas.restoreState()
+
+def flow_diagram(labels: list[str], caption: str) -> Drawing:
+    """Create a compact vector flow diagram for the PDF."""
+    width, height = 500, 105
+    drawing = Drawing(width, height)
+    gap = 7
+    box_width = (width - 8 - gap * (len(labels) - 1)) / len(labels)
+    x = 4
+    for index, label in enumerate(labels):
+        drawing.add(Rect(x, 27, box_width, 54, rx=6, ry=6,
+            fillColor=colors.HexColor("#EAF3F7"),
+            strokeColor=colors.HexColor("#28718A"), strokeWidth=1))
+        words = label.split("|")
+        for line_no, word in enumerate(words):
+            drawing.add(String(x + box_width / 2, 59 - line_no * 13, word,
+                textAnchor="middle", fontName="Helvetica-Bold" if line_no == 0 else "Helvetica",
+                fontSize=6.7, fillColor=colors.HexColor("#16324F")))
+        if index < len(labels) - 1:
+            start = x + box_width + 1
+            drawing.add(Line(start, 54, start + gap - 3, 54,
+                strokeColor=colors.HexColor("#52677A"), strokeWidth=1))
+            drawing.add(Polygon([start + gap - 3, 54, start + gap - 7, 57,
+                start + gap - 7, 51], fillColor=colors.HexColor("#52677A"), strokeColor=None))
+        x += box_width + gap
+    drawing.add(String(width / 2, 8, caption, textAnchor="middle",
+        fontSize=6.5, fillColor=colors.HexColor("#607080")))
+    return drawing
 
 def build():
     text = SOURCE.read_text(encoding="utf-8").splitlines()
@@ -150,7 +177,14 @@ def build():
             story.append(Paragraph("• " + inline(content), styles["BodyX"]))
         elif line.startswith("!["):
             flush_paragraph()
-            story.append(Paragraph("<i>[Architecture diagram is available in the online Markdown guide.]</i>", styles["SmallX"]))
+            alt = line[2:].split("](", 1)[0].lower()
+            if "execution" in alt:
+                labels = ["Python|function", "Trace|shapes + dtypes", "Lower +|compile", "Dispatch|backend", "Synchronize|wait"]
+                caption = "JAX execution lifecycle — conceptual illustration"
+            else:
+                labels = ["Input|arrays", "Backend|paths", "Correctness|reference", "Timed|execution", "Report|JSON / CSV"]
+                caption = "Benchmark lifecycle — conceptual illustration"
+            story.extend([flow_diagram(labels, caption), Spacer(1, 5)])
         else:
             paragraph_lines.append(line)
     flush_paragraph()
