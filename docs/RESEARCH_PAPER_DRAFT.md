@@ -3,13 +3,13 @@
 **Author:** Kapilesh T  
 **Affiliation:** To be confirmed by the author  
 **Manuscript status:** Working draft; not ready for submission or public preprint  
-**Version:** 0.2
+**Version:** 0.3
 
 > **Research-integrity notice:** This is a small exploratory case study, not a novel attack or defense. Results are limited to the model, dataset, threat model and attack settings below. AI assistance was used in the software and writing workflow; the author must independently verify the code, numerical results, references and final manuscript.
 
 ## Abstract
 
-Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study presents a reproducibility-focused case study of gradient-based robustness evaluation in JAX using a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset. It compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model, and evaluates one-start against paired five-start PGD. Five stratified split/initialization seeds and six perturbation budgets are used. The supplied random key is retained as the first start in the five-start configuration. The corrected selector compares the clean input, all random starts and every post-update PGD iterate, retaining the highest-cross-entropy candidate independently for each example. Across five seeds, clean mean accuracy was 93.89%. Relative to one-start PGD, five-start PGD reduced mean held-out accuracy by 0.22, 0.39, 1.72 and 1.28 percentage points at epsilon values 0.05, 0.10, 0.15 and 0.20, respectively; both configurations reached 0% accuracy at epsilon 0.30. These are modest descriptive differences from a small educational model, not a general robustness claim or a certified evaluation.
+Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study presents a reproducibility-focused case study of gradient-based robustness evaluation in JAX using a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset. It compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model, and evaluates one-start against paired five-start PGD. Five stratified split/initialization seeds and six perturbation budgets are used. The supplied random key is retained as the first start in the five-start configuration. The corrected selector compares the clean input, all random starts and every post-update PGD iterate, retaining the highest-cross-entropy candidate independently for each example. Across five seeds, clean mean accuracy was 93.89%. Relative to one-start PGD, five-start PGD reduced mean held-out accuracy by 0.22, 0.39, 1.72 and 1.28 percentage points at epsilon values 0.05, 0.10, 0.15 and 0.20, respectively; both configurations reached 0% accuracy at epsilon 0.30. A predeclared 20-repetition follow-up with separate split, initialization and attack seed streams found mean paired accuracy differences of 0.51, 1.94 and 1.67 percentage points at epsilon 0.10, 0.15 and 0.20, respectively. All repetitions reused the same finite dataset, so these results characterize seed and split variability rather than generalization across independently sampled datasets. All findings are descriptive, not a general robustness claim or a certified evaluation.
 
 **Keywords:** adversarial machine learning; FGSM; projected gradient descent; JAX; model robustness; reproducibility
 
@@ -57,13 +57,18 @@ The primary outcome is held-out classification accuracy. Results are reported pe
 
 `accuracy(PGD-1) - accuracy(PGD-5)`
 
-A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive, with no significance test or generalization claim. No confidence interval is reported: with only five paired seed-level observations, a bootstrap interval would be unstable and a normal-theory interval would rest on unverified assumptions. A larger, predeclared follow-up study is needed before inferential uncertainty estimates are emphasized. The full per-seed JSON reports are retained.
+A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive, with no significance test or generalization claim. No confidence interval is reported: with only five paired seed-level observations, a bootstrap interval would be unstable and a normal-theory interval would rest on unverified assumptions. A larger, predeclared follow-up study was then run with 20 separate split, initialization and attack seed streams; its design and limitations are reported in Section 5.3. The five-seed analysis remains descriptive, and the 20-repetition follow-up does not support population-level inference because it repeatedly partitions the same finite dataset. The full per-seed JSON reports are retained.
 
 ### 4.5 Reproducibility
 
 The reference environment is Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5 and scikit-learn 1.10.0 on CPU. The five-start run was executed in GitHub Actions on an AMD EPYC 9V45 virtualized CPU runner, with the process pinned to one logical CPU and BLAS/OpenMP thread counts set to one. The repository contains a hash-locked dependency setup, regression tests and a one-command reproduction script.
 
 The corrected implementation was committed as `e5ae16b7d3ff90f6ac17ed579138796546041882` and validated in GitHub Actions run [51813290512](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51813290512). The uploaded artifact ZIP SHA-256 is `ee067b619ad5da54703bc8828e651be183c40acf29a65fe57da9e44e2b8b2e07`; the extracted five-start report SHA-256 is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`. The corrected run passed 77 tests with 97% branch coverage, Ruff, strict mypy, dependency audit and fresh-container reproduction.
+
+
+### 4.6 Predeclared independent-stream follow-up
+
+A follow-up evaluated 20 paired repetitions using three independently spawned deterministic NumPy `SeedSequence` child streams (master seed 20261225): one for stratified train/test split seeds, one for JAX weight-initialization seeds and one for attack PRNG seeds. Each repetition compared PGD-1 and PGD-5 on the same model, test split, epsilon and first attack key. The epsilon grid was 0.10, 0.15 and 0.20. The repeated partitions all came from the same fixed scikit-learn digits dataset; this is not a study over 20 independently sampled datasets. The full protocol and seed record are in [INDEPENDENT_STREAMS_FOLLOWUP.md](INDEPENDENT_STREAMS_FOLLOWUP.md).
 
 ## 5. Results
 
@@ -93,23 +98,38 @@ Table 2 reports PGD-1 accuracy minus PGD-5 accuracy in percentage points. Positi
 
 Five-start PGD produced lower accuracy than one-start PGD in four of five seeds at epsilon 0.05 and 0.10, and in all five seeds at epsilon 0.15 and 0.20. At epsilon 0.30, both configurations reached 0% accuracy. The largest mean paired difference was 1.72 percentage points at epsilon 0.15.
 
+
+### 5.3 Independent-stream 20-repetition follow-up
+
+The follow-up used independent split, initialization and attack seed streams while retaining paired PGD-1/PGD-5 comparisons within each repetition. Table 3 reports means across 20 repetitions; paired-difference SD is the sample standard deviation.
+
+| Epsilon | PGD-1 mean accuracy | PGD-5 mean accuracy | Mean paired difference | Sample SD | Positive paired differences |
+|---:|---:|---:|---:|---:|---:|
+| 0.10 | 60.60% | 60.08% | 0.51 pp | 0.43 pp | 17/20 |
+| 0.15 | 28.14% | 26.19% | 1.94 pp | 0.92 pp | 20/20 |
+| 0.20 | 5.15% | 3.49% | 1.67 pp | 0.56 pp | 20/20 |
+
+At epsilon 0.10, two repetitions tied and one had a negative paired difference. At epsilon 0.15 and 0.20, all 20 repetitions had lower accuracy under PGD-5. Mean clean accuracy across the 20 repetitions was 93.85% (sample SD 1.15 pp). These results are descriptive; no significance test or inferential confidence interval is reported. The 20 repetitions reuse the same finite dataset and overlapping stratified splits, so they must not be interpreted as 20 independent dataset samples.
+
+The raw report was generated in GitHub Actions run [51815142005](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51815142005), commit `a3c57f74d5a5ff502e5ba5324bcd1db48a9c65f1`. Its SHA-256 is `b768d7243e7d818e253e1bd57da936f89200abc8d366dd4dfcc4da4adf09caf9`; the artifact ZIP SHA-256 is `216e49eb84a55b7fdf60c4fc3d07fa0af68f3b34b8e8327c0de4425b4e47de57`.
+
 ## 6. Discussion
 
 The paired experiment shows that adding four deterministic random starts produced a modest additional reduction in held-out accuracy for this classifier at epsilon 0.05–0.20. The effect was small at epsilon 0.05 and 0.10, larger at epsilon 0.15 and 0.20, and absent at epsilon 0.30 because both configurations already reached zero measured accuracy. The same model weights, test split, epsilon and first random start were used in each paired comparison, so the observed differences are attributable to the additional PGD candidates within this implementation and run.
 
-This result does not establish that five-start PGD finds worst-case adversarial examples. Selecting the candidate with the highest cross-entropy does not guarantee that its 0/1 classification error is greater for every example. Fixed-step PGD can also be sensitive to step size and objective choice; AutoAttack addresses a broader evaluation problem using diverse attacks [3]. Accordingly, these results should be interpreted as a controlled educational comparison, not a defense evaluation or security certification.
+This result does not establish that five-start PGD finds worst-case adversarial examples. Selecting the candidate with the highest cross-entropy does not guarantee that its 0/1 classification error is greater for every example. Fixed-step PGD can also be sensitive to step size and objective choice; AutoAttack addresses a broader evaluation problem using diverse attacks [3]. The 20-repetition follow-up shows the same directional pattern at epsilon 0.15 and 0.20, while the result at epsilon 0.10 is less consistent. However, repeated random partitions of one fixed dataset are not independent population samples. Accordingly, both analyses should be interpreted as controlled educational comparisons, not a defense evaluation or security certification.
 
 ## 7. Limitations and threats to validity
 
-The dataset is small and low-resolution; only one small MLP is evaluated. The five seeds jointly vary split and initialization, so their effects cannot be separated. PGD uses ten steps and only five random starts. No AutoAttack, black-box, transfer, adaptive, or certified evaluation is performed. No adversarial training or defense is studied. CPU measurements do not establish GPU behavior. The experiment is a reproducible run on one software stack, not independent replication. Five seeds are insufficient for broad statistical claims. AI assistance was used in the software and writing workflow; the author remains responsible for checking the code, results, citations and final text.
+The dataset is small and low-resolution; only one small MLP is evaluated. In the original five-seed experiment, split and initialization were coupled. The follow-up separates those random streams but still reuses the same finite dataset with overlapping stratified splits; it is not 20 independent datasets. PGD uses ten steps and only five random starts. No AutoAttack, black-box, transfer, adaptive, or certified evaluation is performed. No adversarial training or defense is studied. CPU measurements do not establish GPU behavior. The experiment is reproducible on one software stack, but no external independent implementation or reproduction has yet been obtained. The original five seeds are insufficient for broad statistical claims; the 20-repetition follow-up remains limited by repeated splits of the same dataset. AI assistance was used in the software and writing workflow; the author remains responsible for checking the code, results, citations and final text.
 
 ## 8. Conclusion
 
-For the specified 8×8 digits dataset and small JAX classifier, five-start PGD produced slightly lower held-out accuracy than paired one-start PGD at epsilon 0.05–0.20. The mean paired reduction ranged from 0.22 to 1.72 percentage points, while both configurations reached zero accuracy at epsilon 0.30. The result demonstrates why random-start policy should be documented in empirical attack evaluations, but it is limited to this model and protocol. It does not establish a new attack, a defense, general model vulnerability or certified robustness.
+For the specified 8×8 digits dataset and small JAX classifier, five-start PGD produced slightly lower held-out accuracy than paired one-start PGD in the original five-seed comparison and the 20-repetition independent-stream follow-up. In the follow-up, mean paired differences were 0.51, 1.94 and 1.67 percentage points at epsilon 0.10, 0.15 and 0.20. The results demonstrate why random-start policy and random-stream design should be documented in empirical attack evaluations, but they are limited to one model and one fixed dataset. It does not establish a new attack, a defense, general model vulnerability or certified robustness.
 
 ## Data and code availability
 
-Source code, experiment protocol, one-start reference and five-start per-seed report are available at: https://github.com/Kapilesh-T/jax-model-inference-benchmark
+Source code, experiment protocol, one-start reference and five-start per-seed report are available at: https://github.com/Kapilesh-T/jax-model-inference-benchmark. The 20-repetition follow-up report is retained as an artifact of [GitHub Actions run 51815142005](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51815142005).
 
 ## References
 

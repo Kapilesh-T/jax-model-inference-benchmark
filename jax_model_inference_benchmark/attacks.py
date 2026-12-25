@@ -51,9 +51,8 @@ def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
             or type(restarts) is not int or not 1 <= restarts <= 20):
         raise ValueError("epsilon, steps, or restarts out of range")
 
-    # Include the unperturbed input as a valid candidate. This guarantees that
-    # the selected attack cannot have higher accuracy merely because every
-    # sampled adversarial candidate happened to increase the loss less.
+    # Include the clean input as a valid candidate. The invariant is about
+    # cross-entropy only; it does not guarantee a lower 0/1 error rate.
     best_candidate = x
     best_losses = _per_example_loss(weights, x, labels)
 

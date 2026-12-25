@@ -1,6 +1,6 @@
 # Research study plan: paired FGSM and multi-restart PGD evaluation
 
-**Status:** Corrected five-start experiment completed and validated in GitHub Actions. This remains an exploratory, small-scale case study, not a peer-reviewed result or independent replication.
+**Status:** Corrected five-start experiment and the predeclared 20-repetition independent-stream follow-up completed in GitHub Actions. External independent reproduction remains pending. This is an exploratory, small-scale case study, not a peer-reviewed result.
 
 ## Working title
 
@@ -89,6 +89,26 @@ H1 is supported by the implementation and regression test: the one-start traject
 - The five-start result is a reproducible run on the same software and code path, not independent scientific replication.
 - Five seeds are insufficient for broad statistical claims.
 - AI assistance was used in the software and writing workflow; the author must independently inspect and verify the final manuscript.
+
+
+## Predeclared independent-stream follow-up (completed)
+
+The follow-up uses master seed 20261225 to spawn separate deterministic NumPy SeedSequence child streams for split, initialization and attack seeds. It evaluates 20 paired repetitions at epsilon 0.10, 0.15 and 0.20; each PGD-1/PGD-5 pair shares the model, split, epsilon and first attack key. The raw report records every seed and per-repetition result.
+
+| Epsilon | PGD-1 mean accuracy | PGD-5 mean accuracy | Mean paired difference | Sample SD | PGD-5 lower |
+|---:|---:|---:|---:|---:|---:|
+| 0.10 | 60.60% | 60.08% | 0.51 pp | 0.43 pp | 17/20 |
+| 0.15 | 28.14% | 26.19% | 1.94 pp | 0.92 pp | 20/20 |
+| 0.20 | 5.15% | 3.49% | 1.67 pp | 0.56 pp | 20/20 |
+
+At epsilon 0.10, two repetitions tied and one showed a negative paired difference. The repeated splits all reuse the same finite digits dataset and overlap; 20 repetitions do not equal 20 independently sampled datasets. These summaries are descriptive, with no significance test or population-level confidence claim.
+
+- GitHub Actions run: [51815142005](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51815142005).
+- Evaluated commit: `a3c57f74d5a5ff502e5ba5324bcd1db48a9c65f1`.
+- Raw JSON SHA-256: `b768d7243e7d818e253e1bd57da936f89200abc8d366dd4dfcc4da4adf09caf9`.
+- Artifact ZIP SHA-256: `216e49eb84a55b7fdf60c4fc3d07fa0af68f3b34b8e8327c0de4425b4e47de57`.
+
+The follow-up is a same-code-path CI reproduction, not an independent external replication. A separate researcher or team must reproduce it before stronger claims are made.
 
 ## Literature to cite and compare against
 
