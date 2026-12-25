@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Improve CLI diagnostics: invalid benchmark dimensions and repeat counts now produce concise argparse errors instead of Python tracebacks.
+- Document the installed and source-tree CLI, argument bounds, output files, measurement semantics and interpretation limits.
+
 ## v0.3.0 — offline learning experiments
 
 - Add a small seeded JAX digits classifier, offline FGSM and PGD robustness evaluation, and array-only checksummed model artifacts.
