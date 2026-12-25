@@ -20,26 +20,28 @@ Do not combine the synthetic benchmark with classifier training or attack evalua
 
 ### B. Classifier robustness
 
-Question: how does the documented small digits classifier's held-out accuracy change under the specified untargeted FGSM and PGD perturbations?
+Question: how does the documented small digits classifier's held-out accuracy change under the specified untargeted FGSM and PGD perturbations, and how does a paired five-start PGD evaluation compare with the one-start baseline?
 
 - Dataset: the bundled scikit-learn 8×8 digits dataset.
 - Model: the repository's documented 64→32→10 dense classifier.
 - Split: stratified train/test split as implemented by the training script.
 - Threat model: white-box, untargeted, L-infinity-bounded perturbations with input clipping to [0, 1].
-- Attacks: the repository's FGSM and seeded random-start PGD implementations.
-- Independent variables: attack method, epsilon and random seed.
+- Attacks: FGSM and seeded random-start PGD.
+- Independent variables: attack method, epsilon, PGD restart count and random seed.
 - Primary measurement: held-out classification accuracy.
 - Reproducibility: retain configuration, per-seed metrics and raw machine-readable reports.
 
-The default PGD configuration uses one random start per seed to preserve the recorded baseline. The evaluator also supports 2–20 deterministic random starts with `python -m scripts.eval_robustness --restarts 5`. For multiple starts, it retains the candidate with the highest per-example cross-entropy loss, rather than selecting one batch-wide candidate. The report records `pgd_restarts`; comparisons reject a different restart count. More restarts can strengthen this empirical probe but increase compute cost. Even multiple restarts are not a proof of worst-case robustness, and accuracy under these attacks is not a certified robustness measurement.
+The default PGD configuration uses one random start per seed to preserve the recorded baseline. The evaluator also supports 2–20 deterministic random starts with `python -m scripts.eval_robustness --restarts 5`. The supplied PRNG key is the first restart for every configuration; additional starts are derived deterministically from that key. This makes the one-start result an exact member of the multi-start candidate set. For multiple starts, the evaluator retains the candidate with the highest per-example cross-entropy loss, rather than selecting one batch-wide candidate. The report records `pgd_restarts`; comparisons reject a different restart count. More restarts can strengthen this empirical probe but increase compute cost. Higher cross-entropy does not mathematically guarantee lower 0/1 accuracy, and even multiple restarts are not a proof of worst-case robustness or a certified robustness measurement.
 
 ## 2. Hypotheses must be written before running
 
-Example hypothesis format:
+For the paired one-start versus five-start comparison, record these expectations before inspecting the new results:
 
-> For the specified model, data split procedure and evaluation implementation, increasing epsilon will reduce held-out accuracy on average.
+- H1 (selection invariant): for each evaluated example, the selected five-start PGD candidate has cross-entropy no lower than the candidate from the shared first restart, up to floating-point tolerance. This is an implementation invariant, not an empirical discovery.
+- H2 (empirical expectation): at positive epsilon, five-start PGD is expected to produce equal or lower held-out accuracy than one-start PGD on average. This is not guaranteed because maximizing cross-entropy is not identical to maximizing the 0/1 misclassification indicator. Report any contrary result without changing the selection rule after observing it.
+- H3 (epsilon trend): held-out accuracy is expected to decline as epsilon increases for the specified model and attack configurations. This is an expectation for this experiment, not a universal law.
 
-This is a testable expectation, not a result. Record the hypothesis and analysis plan before executing a new experiment. Do not rewrite a hypothesis after seeing the output and present it as pre-registered.
+Do not rewrite a hypothesis after seeing the output and present it as pre-registered.
 
 ## 3. Minimum experiment record
 
@@ -65,6 +67,8 @@ Never replace raw results with only a chart or average. Keep generated reports o
 - Show per-seed values where practical; aggregate metrics can hide instability.
 - Compare epsilon-zero attack output with clean evaluation as an implementation sanity check.
 - Check that perturbations remain within the declared L-infinity budget and valid input range.
+- For the one-start/five-start comparison, pair the same model, split, epsilon and initial PRNG key.
+- Report per-seed differences as well as aggregate means; do not rely on averages alone.
 - Do not compare results across different data splits, model versions or hardware as if only one variable changed.
 - Do not infer causality from a single run.
 - Include negative, inconclusive and failed results.
@@ -74,8 +78,8 @@ Never replace raw results with only a chart or average. Keep generated reports o
 
 1. Reproduce the current baseline and robustness report without changing code.
 2. Verify each result against the existing reference and inspect per-seed outputs.
-3. Add one controlled change at a time (for example, compare the existing one-start PGD baseline with a predeclared five-start configuration, or change the epsilon grid).
-4. Add tests for the new configuration and perturbation constraints.
+3. Compare the existing one-start PGD baseline with a predeclared five-start configuration that includes the original start plus four additional deterministic starts.
+4. Add tests for per-example selection, paired-start inclusion, determinism and perturbation constraints.
 5. Run the same seeds and evaluation split for baseline and modified configuration.
 6. Compare paired per-seed results and report limitations.
 7. Only then decide whether a larger dataset, stronger model, additional attack or defense is justified.
