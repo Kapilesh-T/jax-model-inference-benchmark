@@ -31,15 +31,16 @@ def _per_example_loss(weights: Weights, candidate: jax.Array,
 
 def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
         key: jax.Array, steps: int = 10, restarts: int = 1) -> jax.Array:
-    """Run PGD and, for multiple restarts, retain the highest-loss result per example.
+    """Run PGD and retain the highest-loss candidate per example.
 
-    A single restart uses the original key directly to preserve the existing
-    baseline experiment. Multiple restarts split the supplied key deterministically.
+    The supplied key is always the first restart. Additional restarts are
+    deterministically derived from it, making multi-restart evaluation paired
+    with the original one-restart baseline.
     """
     if (not 0 <= epsilon <= 1 or type(steps) is not int or not 1 <= steps <= 100
             or type(restarts) is not int or not 1 <= restarts <= 20):
         raise ValueError("epsilon, steps, or restarts out of range")
-    keys = (key,) if restarts == 1 else tuple(jax.random.split(key, restarts))
+    keys = (key,) if restarts == 1 else (key,) + tuple(jax.random.split(key, restarts - 1))
     best_candidate = x
     best_losses = jnp.full((x.shape[0],), -jnp.inf, dtype=x.dtype)
     for restart_key in keys:
