@@ -48,13 +48,12 @@ def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
         for _ in range(steps):
             candidate = _pgd_step(weights, candidate, x, labels, epsilon, epsilon / 4)
         candidate_losses = _per_example_loss(weights, candidate, labels)
-        if best_losses is None:
+        if best_candidate is None or best_losses is None:
             best_candidate, best_losses = candidate, candidate_losses
         else:
-            assert best_candidate is not None
-            assert best_losses is not None
             improved = candidate_losses > best_losses
             best_candidate = jnp.where(improved[:, None], candidate, best_candidate)
             best_losses = jnp.maximum(best_losses, candidate_losses)
-    assert best_candidate is not None
+    if best_candidate is None:
+        raise RuntimeError("PGD requires at least one restart")
     return best_candidate
