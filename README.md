@@ -17,7 +17,7 @@ The repository has two distinct tracks: a CPU inference benchmark for comparing 
 
 Mean ± population standard deviation across five seeds. Values are percentages; pp means percentage points.
 
-| L∞ epsilon | Clean / FGSM | PGD-1 | PGD-5 |
+| L∞ epsilon | FGSM | PGD-1 | PGD-5 |
 |---:|---:|---:|---:|
 | 0.00 | 93.89 ± 1.44 | 93.89 ± 1.44 | 93.89 ± 1.44 |
 | 0.05 | 81.94 ± 2.30 | 81.72 ± 2.40 | 81.50 ± 2.43 |
