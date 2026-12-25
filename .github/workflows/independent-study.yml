@@ -1,8 +1,5 @@
 name: Independent-stream follow-up study
-on:
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
