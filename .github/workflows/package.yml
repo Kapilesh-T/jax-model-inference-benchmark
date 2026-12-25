@@ -84,7 +84,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: docker build --pull -t jax-benchmark:ci .
+      - name: Build container image
+        id: build-image
+        run: docker build --pull -t jax-benchmark:ci .
       - run: docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges jax-benchmark:ci --batch 4 --width 8 --outputs 2 --repeats 2
       - name: Scan container for high and critical vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
@@ -95,7 +97,7 @@ jobs:
           exit-code: '1'
           severity: HIGH,CRITICAL
       - name: Export complete vulnerability evidence
-        if: always()
+        if: always() && steps.build-image.outcome == 'success'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: jax-benchmark:ci
@@ -105,7 +107,7 @@ jobs:
           exit-code: '0'
           severity: HIGH,CRITICAL
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && steps.build-image.outcome == 'success'
         with:
           name: container-vulnerability-report
           path: trivy-report.json
