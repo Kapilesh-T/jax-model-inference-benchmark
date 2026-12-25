@@ -9,7 +9,7 @@
 
 ## Abstract
 
-Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study presents a reproducibility-focused case study of gradient-based robustness evaluation in JAX using a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset. It compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model, and evaluates one-start against paired five-start PGD. Five stratified split/initialization seeds and six perturbation budgets are used. The supplied random key is retained as the first start in the five-start configuration, and the candidate with the highest cross-entropy is selected independently for each example. Across five seeds, clean mean accuracy was 93.89%. Relative to one-start PGD, five-start PGD reduced mean held-out accuracy by 0.22, 0.39, 1.72 and 1.28 percentage points at epsilon values 0.05, 0.10, 0.15 and 0.20, respectively; both configurations reached 0% accuracy at epsilon 0.30. These are modest descriptive differences from a small educational model, not a general robustness claim or a certified evaluation.
+Adversarial examples expose a limitation of standard neural-network accuracy: small, deliberately optimized input perturbations can change a model's prediction. This study presents a reproducibility-focused case study of gradient-based robustness evaluation in JAX using a small fully connected classifier trained on scikit-learn's 8×8 handwritten-digits dataset. It compares the one-step Fast Gradient Sign Method (FGSM) with Projected Gradient Descent (PGD) under an untargeted white-box L-infinity threat model, and evaluates one-start against paired five-start PGD. Five stratified split/initialization seeds and six perturbation budgets are used. The supplied random key is retained as the first start in the five-start configuration. The corrected selector compares the clean input, all random starts and every post-update PGD iterate, retaining the highest-cross-entropy candidate independently for each example. Across five seeds, clean mean accuracy was 93.89%. Relative to one-start PGD, five-start PGD reduced mean held-out accuracy by 0.22, 0.39, 1.72 and 1.28 percentage points at epsilon values 0.05, 0.10, 0.15 and 0.20, respectively; both configurations reached 0% accuracy at epsilon 0.30. These are modest descriptive differences from a small educational model, not a general robustness claim or a certified evaluation.
 
 **Keywords:** adversarial machine learning; FGSM; projected gradient descent; JAX; model robustness; reproducibility
 
@@ -49,7 +49,7 @@ The model is a fully connected 64→32→10 network with a tanh hidden activatio
 
 The threat model is untargeted, white-box evasion under an L-infinity perturbation budget. Inputs are clipped to [0,1]. The evaluated epsilon values are 0, 0.05, 0.10, 0.15, 0.20 and 0.30.
 
-FGSM applies one gradient-sign step. PGD applies ten projected gradient-sign steps with step size epsilon/4 and a uniform random start. The one-start and five-start configurations use the same supplied PRNG key as the first random start. Four additional starts are deterministically derived for the five-start configuration. For each example, the candidate with the highest cross-entropy loss is retained.
+FGSM applies one gradient-sign step. PGD applies ten projected gradient-sign steps with step size epsilon/4 and a uniform random start. The one-start and five-start configurations use the same supplied PRNG key as the first random start. Four additional starts are deterministically derived for the five-start configuration. Candidate selection compares the clean input, each random start and every post-update iterate across all restarts; the highest cross-entropy candidate is retained independently for each example.
 
 ### 4.4 Metrics and analysis
 
@@ -57,13 +57,13 @@ The primary outcome is held-out classification accuracy. Results are reported pe
 
 `accuracy(PGD-1) - accuracy(PGD-5)`
 
-A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive, with no significance test or generalization claim. The full per-seed JSON reports are retained.
+A positive difference indicates lower accuracy under the five-start configuration. Five seeds are insufficient to support broad statistical claims; the analysis is descriptive, with no significance test or generalization claim. No confidence interval is reported: with only five paired seed-level observations, a bootstrap interval would be unstable and a normal-theory interval would rest on unverified assumptions. A larger, predeclared follow-up study is needed before inferential uncertainty estimates are emphasized. The full per-seed JSON reports are retained.
 
 ### 4.5 Reproducibility
 
 The reference environment is Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5 and scikit-learn 1.10.0 on CPU. The five-start run was executed in GitHub Actions on an AMD EPYC 9V45 virtualized CPU runner, with the process pinned to one logical CPU and BLAS/OpenMP thread counts set to one. The repository contains a hash-locked dependency setup, regression tests and a one-command reproduction script.
 
-The completed run is commit `97718263e2823f71e385bd447c2f0833f6fd46e9`, GitHub Actions run [51805983923](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51805983923). The artifact SHA-256 is `e3c53451f615cf537079e89fb49abdac8852fad81784b1a34df7b2e8e7aef0e7`; the extracted five-start report hash in its manifest is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`.
+The corrected implementation was committed as `e5ae16b7d3ff90f6ac17ed579138796546041882` and validated in GitHub Actions run [51813290512](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51813290512). The uploaded artifact ZIP SHA-256 is `ee067b619ad5da54703bc8828e651be183c40acf29a65fe57da9e44e2b8b2e07`; the extracted five-start report SHA-256 is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`. The corrected run passed 77 tests with 97% branch coverage, Ruff, strict mypy, dependency audit and fresh-container reproduction.
 
 ## 5. Results
 

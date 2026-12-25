@@ -1,6 +1,6 @@
 # Research study plan: paired FGSM and multi-restart PGD evaluation
 
-**Status:** Five-start experiment completed in GitHub Actions. This remains an exploratory, small-scale case study, not a peer-reviewed result or independent replication.
+**Status:** Corrected five-start experiment completed and validated in GitHub Actions. This remains an exploratory, small-scale case study, not a peer-reviewed result or independent replication.
 
 ## Working title
 
@@ -37,7 +37,7 @@ This is an empirical reproducibility case study. It does not propose a new attac
 | Epsilon grid | 0, 0.05, 0.10, 0.15, 0.20, 0.30 |
 | PGD comparison | 1 restart versus 5 restarts |
 | Restart pairing | Supplied PRNG key is the first restart in both runs; four additional starts are deterministic |
-| Candidate selection | Highest cross-entropy candidate independently for each example |
+| Candidate selection | Highest cross-entropy candidate independently for each example, considering clean input, all random starts and every PGD iterate |
 | Primary metric | Held-out accuracy per seed and epsilon |
 | Summary | Mean and population standard deviation across five seeds; paired per-seed accuracy differences |
 | CI controls | JAX CPU backend; one logical CPU affinity; BLAS/OpenMP thread counts set to one |
@@ -46,11 +46,14 @@ This is an empirical reproducibility case study. It does not propose a new attac
 
 - Date: 2026-12-25.
 - Commit: `97718263e2823f71e385bd447c2f0833f6fd46e9`.
-- GitHub Actions run: [51805983923](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51805983923).
+- Corrected implementation commit: `e5ae16b7d3ff90f6ac17ed579138796546041882`.
+- Corrected GitHub Actions run: [51813290512](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51813290512).
 - Python 3.12.16; JAX/JAXlib 0.12.1; NumPy 2.5.5; scikit-learn 1.10.0.
 - CPU runner: AMD EPYC 9V45 virtualized CPU; process pinned to one logical CPU.
 - CI CPU tests, dependency audit and fresh-container reproduction completed successfully.
-- Artifact SHA-256: `e3c53451f615cf537079e89fb49abdac8852fad81784b1a34df7b2e8e7aef0e7`.
+- Artifact ZIP SHA-256: `ee067b619ad5da54703bc8828e651be183c40acf29a65fe57da9e44e2b8b2e07`.
+- Corrected five-start report SHA-256: `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`.
+- Validation: 77 tests passed, 97% branch coverage, Ruff, strict mypy, pip-audit and fresh-container reproduction passed.
 - Extracted raw report SHA-256: `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`.
 - Committed report: [docs/results/robustness-5-restarts.json](results/robustness-5-restarts.json).
 
@@ -73,7 +76,7 @@ A positive value means PGD-5 produced lower accuracy. Mean and population standa
 
 PGD-5 produced lower accuracy than PGD-1 in four of five seeds at epsilon 0.05 and 0.10, and all five seeds at epsilon 0.15 and 0.20. At epsilon 0.30, both attacks reached 0% accuracy. The mean paired difference was largest at epsilon 0.15. The detailed FGSM, PGD-1 and PGD-5 results and per-seed deltas are in [ROBUSTNESS.md](ROBUSTNESS.md).
 
-H1 is supported by the implementation and regression test: the one-start candidate is included among the five candidates and the selected per-example loss is no lower. H2 is supported for epsilon 0.05–0.20 in this run, but it is an empirical result, not a guarantee. H3 is observed for this model and attack configuration. No statistical-significance claim is made from five seeds.
+H1 is supported by the implementation and regression test: the one-start trajectory is included among the five-start candidates and the selected per-example loss is no lower. A post-run code review identified and corrected the omission of the clean input and intermediate iterates from candidate selection; the corrected implementation now checks all these candidates. The preregistered H1 wording above is preserved as originally written. H2 is supported for epsilon 0.05–0.20 in this run, but it is an empirical result, not a guarantee. H3 is observed for this model and attack configuration. No statistical-significance claim is made from five seeds.
 
 ## Known limitations
 
@@ -95,3 +98,12 @@ H1 is supported by the implementation and regression test: the one-start candida
 4. scikit-learn, `load_digits` dataset documentation. https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html
 
 The study's PGD evaluation is narrower than AutoAttack and must not be described as equivalent to it.
+
+
+## Post-run correction and validation record
+
+A code review after the initial five-start run found that the selector compared only final restart outputs and did not initialize its best candidate from the clean input. The implementation was corrected to compare the clean input, each random start and every post-update iterate, independently per example. The preregistered hypotheses above have not been rewritten.
+
+The corrected five-start run completed in GitHub Actions on 2026-12-25 (run [51813290512](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51813290512), commit `e5ae16b7d3ff90f6ac17ed579138796546041882`). The per-seed report hash is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`. The corrected report produced the same per-seed measurements as the earlier report for this fixed configuration; this does not establish that the attack finds worst-case examples.
+
+The corrected CI run passed 77 tests with 97% branch coverage, Ruff, strict mypy, pip-audit and fresh-container reproduction. No confidence interval is reported for the five paired seeds: resampling such a small set would produce unstable uncertainty estimates. A larger, predeclared follow-up experiment is required before making inferential claims.

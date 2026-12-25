@@ -23,7 +23,7 @@ Raw per-seed metrics and configuration: [baseline JSON](results/baseline.json) a
 
 ## Paired five-start PGD evaluation
 
-A second run compared the one-start PGD reference with five-start PGD on the same trained models, test splits, epsilon values and seeds. The supplied PRNG key is the first restart in both configurations; the five-start run adds four deterministic starts. For each example, it retains the candidate with the highest cross-entropy. This pairing means the original one-start candidate is included in the five-candidate set.
+A corrected rerun compared one-start PGD with five-start PGD on the same trained models, test splits, epsilon values and seeds. The supplied PRNG key is the first restart in both configurations; the five-start run adds four deterministic starts. For each example, candidate selection now considers the clean input, every random-start candidate and every post-update PGD iterate across all restarts, retaining the candidate with the highest cross-entropy. Selection is per example, not batch-wide. This includes the original one-start trajectory in the five-start candidate set and prevents a sampled attack from returning a higher-loss result than the clean input or an earlier iterate.
 
 | Epsilon | FGSM mean ± SD | PGD-1 mean ± SD | PGD-5 mean ± SD | PGD-1 − PGD-5 |
 |---:|---:|---:|---:|---:|
@@ -53,14 +53,15 @@ Cross-entropy maximization is not identical to maximizing the 0/1 misclassificat
 
 - Date: 2026-12-25.
 - Git commit: `97718263e2823f71e385bd447c2f0833f6fd46e9`.
-- GitHub Actions run: [51805983923](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51805983923).
+- Corrected implementation commit: `e5ae16b7d3ff90f6ac17ed579138796546041882`.
+- GitHub Actions validation run: [51813290512](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/runs/51813290512).
 - Runtime: Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5, scikit-learn 1.10.0, CPU backend.
 - Runner: AMD EPYC 9V45 virtualized CPU; the research process was pinned to one logical CPU and BLAS/OpenMP thread counts were set to one.
 - CI: CPU test, dependency audit and fresh-container reproduction jobs passed.
-- GitHub Actions artifact SHA-256: `e3c53451f615cf537079e89fb49abdac8852fad81784b1a34df7b2e8e7aef0e7`.
+- GitHub Actions artifact ZIP SHA-256: `ee067b619ad5da54703bc8828e651be183c40acf29a65fe57da9e44e2b8b2e07`.
 - Extracted five-start report SHA-256 in the artifact manifest: `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`.
 - The five-start per-seed report is preserved in [robustness-5-restarts.json](results/robustness-5-restarts.json); the one-start reference remains unchanged in [robustness.json](results/robustness.json).
 
-The tests verify perturbation budgets, valid range, epsilon zero, a finite-difference check of the input gradient, deterministic seeded training and rejection of modified weights. To reproduce the one-start baseline: `bash scripts/repro.sh`. To run the five-start evaluation: `python -m scripts.eval_robustness --restarts 5 --output results/research/robustness-5-restarts.json`.
+The corrected run passed 77 tests with 97% branch coverage; Ruff, strict mypy, pip-audit (no known vulnerabilities reported), the CPU benchmark reproduction, and fresh Ubuntu-container reproduction also passed. New PGD regression tests verify clean-input inclusion, per-example selection, retention of intermediate iterates, deterministic behavior and perturbation constraints. The corrected five-start report SHA-256 is `ba16ec3c7b433df6bab897b00a7bf30966821fcdf236709fc5bd290915d34023`. The measured per-seed report and aggregate table are unchanged by the correction for this fixed experiment; the correction strengthens the candidate-selection invariant, but does not imply that these attacks find worst-case examples. To reproduce the one-start baseline: `bash scripts/repro.sh`. To run the five-start evaluation: `python -m scripts.eval_robustness --restarts 5 --output results/research/robustness-5-restarts.json`.
 
 Method references: [Goodfellow et al., Explaining and Harnessing Adversarial Examples](https://arxiv.org/abs/1412.6572), [Madry et al., Towards Deep Learning Models Resistant to Adversarial Attacks](https://arxiv.org/abs/1706.06083), and [Croce & Hein, Reliable Evaluation of Adversarial Robustness with an Ensemble of Diverse Parameter-free Attacks](https://proceedings.mlr.press/v119/croce20b.html).

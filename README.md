@@ -20,7 +20,7 @@ These headline values summarize the five-start PGD results detailed below; they 
 - **Model:** trained JAX MLP, 64 → 32 → 10, tanh hidden layer, cross-entropy; 160 full-batch gradient-descent steps.
 - **Evaluation:** stratified 80/20 train/test split, five seeds (42–46), held-out test accuracy.
 - **Threat model:** untargeted white-box L-infinity perturbations, clipped to [0, 1].
-- **Attacks:** FGSM (one gradient-sign step), PGD (10 projected steps); PGD-5 uses five deterministic random starts and selects the highest-loss candidate per example.
+- **Attacks:** FGSM (one gradient-sign step), PGD (10 projected steps); PGD-5 uses five deterministic random starts and selects the highest-loss candidate per example from the clean input, all starts and every PGD iterate.
 - **Runtime:** CPU; Python 3.12.16, JAX/JAXlib 0.12.1, NumPy 2.5.5, scikit-learn 1.10.0.
 
 ### Measured held-out accuracy
