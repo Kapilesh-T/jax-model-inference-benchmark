@@ -15,7 +15,7 @@ on:
       - ".github/workflows/learning-guide-pdf.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-pdf:
@@ -35,10 +35,13 @@ jobs:
         run: |
           test -s dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
           python -c "from pathlib import Path; p=Path('dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf'); assert p.read_bytes().startswith(b'%PDF-')"
-      - name: Upload downloadable PDF
-        uses: actions/upload-artifact@v4
-        with:
-          name: jax-learning-guide
-          path: dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
-          if-no-files-found: error
-          retention-days: 90
+      - name: Publish PDF directly in the repository
+        run: |
+          cp dist/JAX_Model_Inference_Benchmark_Learning_Guide.pdf docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: publish learning guide PDF"
+            git push origin HEAD
+          fi
