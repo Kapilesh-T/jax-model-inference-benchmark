@@ -109,7 +109,6 @@ def build():
     paragraph_lines = []
     code_lines = []
     in_code = False
-    in_table = False
     table_rows = []
 
     def flush_paragraph():
