@@ -4,6 +4,16 @@
 
 The repository has two distinct tracks: a CPU inference benchmark for comparing NumPy/eager-JAX/JIT execution, and an offline ML-security experiment. The results below are from the **trained classifier**, not the synthetic HTTP serving demo.
 
+### Results at a glance
+
+| Condition (mean held-out accuracy across five seeds) | Accuracy |
+|---|---:|
+| Clean images | 93.89% |
+| PGD, epsilon = 0.10 | 60.00% |
+| PGD, epsilon = 0.20 | 5.22% |
+
+These headline values summarize the five-start PGD results detailed below; they are not results from the CPU inference benchmark.
+
 ## Adversarial robustness experiment
 
 - **Dataset:** scikit-learn digits — 1,797 grayscale 8×8 images, normalized to [0, 1].
@@ -43,9 +53,13 @@ JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 
 The evaluator trains each seed's model and evaluates the held-out split; a separate manual training step is not required. The exact five-seed report is [robustness-5-restarts.json](docs/results/robustness-5-restarts.json). The full experiment description, paired per-seed differences, threat model, provenance and limitations are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). The one-start reference is preserved in [robustness.json](docs/results/robustness.json).
 
-### Scope and limitations
+### What this demonstrates — and what it does not
 
-This is a small educational experiment on one 8×8 digits dataset and one MLP. Five seeds do not support broad statistical conclusions. PGD-5 is a limited empirical probe, not a worst-case guarantee, certified robustness, AutoAttack, a novel attack/defense, or a production ML security assessment. The project is AI-assisted; independent reproduction and review remain important.
+**Demonstrates:** a reproducible, five-seed adversarial-robustness experiment on a trained toy classifier; numerical correctness checks; synchronized CPU timing; defensive input validation; and explicit separation of experimental evidence from the serving demo.
+
+**Does not demonstrate:** universal JIT speedups, GPU performance, production security, certified robustness, a novel attack or defense, or independent research.
+
+This is a small educational experiment on one 8×8 digits dataset and one MLP. Five seeds do not support broad statistical conclusions. PGD-5 is a limited empirical probe, not a worst-case guarantee or a substitute for stronger evaluations such as AutoAttack. Independent reproduction and review remain important.
 
 ## CPU inference benchmark
 
@@ -58,6 +72,8 @@ python -m pytest -q
 ```
 
 See [methodology](docs/METHODOLOGY.md), [CLI guide](docs/cli/README.md), [developer guide](docs/DEVELOPER_GUIDE.md), [research protocol](docs/RESEARCH_PROTOCOL.md), and [reproducibility instructions](docs/REPRODUCIBILITY.md).
+
+For a clean Linux x86_64 / Python 3.12 development run, `bash scripts/repro.sh` creates a virtual environment, installs the hash-locked dependencies, runs checks and tests, and generates CPU benchmark and baseline robustness artifacts. The separate command above reproduces the five-start PGD report.
 
 ## Project architecture
 
@@ -73,6 +89,10 @@ Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.
 
 [External NVIDIA benchmark data and an analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are research context only, not measurements from this repository. No GPU speedup is claimed. Follow the [official JAX installation guidance](https://docs.jax.dev/en/latest/installation.html) for a compatible NVIDIA environment; do not reuse CPU dependency pins blindly.
 
+## Status
+
+CPU smoke tests and experiment artifacts are tracked in GitHub Actions. The documented CPU timing exercise is exploratory, not a controlled hardware comparison. Full benchmark and robustness reproduction by an independent learner, and repository-specific NVIDIA GPU measurements, remain pending. No GPU speedup is claimed.
+
 ## Releases and project links
 
 - [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest)
@@ -80,7 +100,7 @@ Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.
 - [Release provenance for v0.2.0](docs/RELEASE_0.2.0.md)
 - [CPU test workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [All GitHub Actions](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 - [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
-- [Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID](https://orcid.org/0009-0007-7786-8739)
+- [Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID — 0009-0007-7786-8739](https://orcid.org/0009-0007-7786-8739)
 
 **Software citation:** Kapilesh T. (2026). *JAX Model Inference Benchmark* [Educational software]. [GitHub repository](https://github.com/Kapilesh-T/jax-model-inference-benchmark).
 
