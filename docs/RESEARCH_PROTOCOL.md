@@ -31,7 +31,7 @@ Question: how does the documented small digits classifier's held-out accuracy ch
 - Primary measurement: held-out classification accuracy.
 - Reproducibility: retain configuration, per-seed metrics and raw machine-readable reports.
 
-The current PGD configuration uses one random start per seed. It is not a proof of worst-case robustness. Accuracy under these attacks is not a certified robustness measurement.
+The default PGD configuration uses one random start per seed to preserve the recorded baseline. The evaluator also supports 2–20 deterministic random starts with `python -m scripts.eval_robustness --restarts 5`. For multiple starts, it retains the candidate with the highest per-example cross-entropy loss, rather than selecting one batch-wide candidate. The report records `pgd_restarts`; comparisons reject a different restart count. More restarts can strengthen this empirical probe but increase compute cost. Even multiple restarts are not a proof of worst-case robustness, and accuracy under these attacks is not a certified robustness measurement.
 
 ## 2. Hypotheses must be written before running
 
@@ -74,7 +74,7 @@ Never replace raw results with only a chart or average. Keep generated reports o
 
 1. Reproduce the current baseline and robustness report without changing code.
 2. Verify each result against the existing reference and inspect per-seed outputs.
-3. Add one controlled change at a time (for example, a second PGD restart count or a different epsilon grid).
+3. Add one controlled change at a time (for example, compare the existing one-start PGD baseline with a predeclared five-start configuration, or change the epsilon grid).
 4. Add tests for the new configuration and perturbation constraints.
 5. Run the same seeds and evaluation split for baseline and modified configuration.
 6. Compare paired per-seed results and report limitations.
