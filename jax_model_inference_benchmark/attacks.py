@@ -40,8 +40,8 @@ def pgd(weights: Weights, x: jax.Array, labels: jax.Array, epsilon: float,
             or type(restarts) is not int or not 1 <= restarts <= 20):
         raise ValueError("epsilon, steps, or restarts out of range")
     keys = (key,) if restarts == 1 else tuple(jax.random.split(key, restarts))
-    best_candidate = None
-    best_losses = None
+    best_candidate: jax.Array | None = None
+    best_losses: jax.Array | None = None
     for restart_key in keys:
         delta = jax.random.uniform(restart_key, x.shape, minval=-epsilon, maxval=epsilon)
         candidate = _project(x + delta, x, epsilon)
