@@ -4,7 +4,6 @@
       "baseline": {
         "seed": 42,
         "epochs": 160,
-  "pgd_restarts": 1,
         "train_n": 1437,
         "test_n": 360,
         "clean_accuracy": 0.9305555820465088,
@@ -284,5 +283,6 @@
   "pgd_steps": 10,
   "norm": "L-infinity",
   "threat": "untargeted white-box",
-  "epochs": 160
+  "epochs": 160,
+  "pgd_restarts": 1
 }
