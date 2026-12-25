@@ -15,7 +15,7 @@ Adversarial examples expose a limitation of standard neural-network accuracy: sm
 
 ## 1. Introduction
 
-Deep neural networks can misclassify inputs after small, intentionally constructed perturbations. The Fast Gradient Sign Method (FGSM) uses the sign of the input gradient to construct a one-step perturbation. Projected Gradient Descent (PGD) applies repeated gradient-based updates while projecting the candidate back into a specified perturbation set.
+Deep neural networks can misclassify inputs after small, intentionally constructed perturbations. The Fast Gradient Sign Method (FGSM) uses the sign of the input gradient to construct a one-step perturbation [1]. Projected Gradient Descent (PGD) applies repeated gradient-based updates while projecting the candidate back into a specified perturbation set [2].
 
 This work documents a small, reproducible JAX implementation and asks how the selected attack configuration changes held-out accuracy for one educational classifier. The objective is not to introduce a new attack or defense. Instead, the study makes the threat model, data split, random seeds, perturbation budget, restart policy and result artifacts explicit.
 
@@ -23,9 +23,9 @@ The dense inference timing benchmark in the same repository is a separate worklo
 
 ## 2. Related work
 
-Goodfellow, Shlens and Szegedy introduced FGSM as a fast gradient-based method for constructing adversarial examples. Madry and colleagues framed adversarial robustness through robust optimization and established PGD as a central first-order adversary in this setting. Croce and Hein later proposed AutoAttack, an ensemble of diverse attacks intended to make robustness evaluation more reliable. The present study uses only FGSM and a limited PGD configuration; it is not an implementation of AutoAttack and does not claim equivalent evaluation strength.
+Goodfellow, Shlens and Szegedy introduced FGSM as a fast gradient-based method for constructing adversarial examples [1]. Madry and colleagues framed adversarial robustness through robust optimization and established PGD as a central first-order adversary in this setting [2]. Croce and Hein later proposed AutoAttack, an ensemble of diverse attacks intended to make robustness evaluation more reliable [3]. They also discuss failure modes of fixed-step PGD and cross-entropy-based objectives. The present study uses only FGSM and a limited fixed-step PGD configuration; it is not an implementation of AutoAttack and does not claim equivalent evaluation strength.
 
-The scikit-learn digits dataset contains 1,797 samples represented as 8×8 images with 64 pixel features and ten classes. It is useful for a small CPU experiment, but its scale and resolution sharply limit external validity.
+The scikit-learn digits dataset contains 1,797 samples represented as 8×8 images with 64 pixel features and ten classes [4]. It is useful for a small CPU experiment, but its scale and resolution sharply limit external validity.
 
 ## 3. Research questions and hypotheses
 
@@ -104,5 +104,5 @@ Source code, experiment protocol and the existing one-start reference are availa
 
 1. I. J. Goodfellow, J. Shlens and C. Szegedy, “Explaining and Harnessing Adversarial Examples,” ICLR, 2015. https://arxiv.org/abs/1412.6572
 2. A. Madry, A. Makelov, L. Schmidt, D. Tsipras and A. Vladu, “Towards Deep Learning Models Resistant to Adversarial Attacks,” ICLR, 2018. https://arxiv.org/abs/1706.06083
-3. F. Croce and M. Hein, “Reliable Evaluation of Adversarial Robustness with an Ensemble of Diverse Parameter-free Attacks,” ICML, 2020. https://arxiv.org/abs/2003.01690
+3. F. Croce and M. Hein, “Reliable Evaluation of Adversarial Robustness with an Ensemble of Diverse Parameter-free Attacks,” Proceedings of the 37th International Conference on Machine Learning, PMLR 119, 2020. https://proceedings.mlr.press/v119/croce20b.html
 4. scikit-learn developers, “`load_digits` dataset documentation.” https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html
