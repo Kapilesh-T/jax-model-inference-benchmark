@@ -66,7 +66,7 @@ The documentation is organized as a progression rather than a list of disconnect
 5. **Understand adversarial evaluation:** [Threat model](docs/THREAT_MODEL.md) and [robustness report](docs/ROBUSTNESS.md).
 6. **Plan experiments:** [Research protocol](docs/RESEARCH_PROTOCOL.md).
 
-**PDF notebook:** [Download the JAX Model Inference Benchmark Learning Guide (PDF)](docs/JAX_Model_Inference_Benchmark_Learning_Guide.pdf) directly from this repository. The PDF is generated from the version-controlled [learning guide](docs/LEARNING_GUIDE.md). The [PDF build workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/learning-guide-pdf.yml) validates the generated document.
+**PDF notebook:** Download the generated **jax-learning-guide** PDF from the Artifacts section of the latest successful [PDF build workflow run](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/learning-guide-pdf.yml). The PDF is built from the version-controlled [learning guide](docs/LEARNING_GUIDE.md); workflow artifacts are retained for 30 days.
 
 ## Research scope
 
@@ -97,4 +97,3 @@ The separate ML-security experiment evaluates a small classifier on the scikit-l
 - The HTTP demo uses synthetic weights and is not a trained-model deployment.
 - Empirical FGSM/PGD accuracy is not a formal robustness certificate.
 - AI-assisted implementation is disclosed; learners should reproduce experiments and explain the code independently.
-
