@@ -9,7 +9,7 @@ description = "Educational CPU inference benchmark and offline ML robustness exp
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
-dependencies = ["jax==0.12.1", "numpy==2.5.5"]
+dependencies = ["jax==0.12.2", "numpy==2.5.5"]
 
 [project.scripts]
 jax-benchmark = "jax_model_inference_benchmark.benchmark:main"
