@@ -64,7 +64,9 @@ The local HTTP demo is a third, separate demonstration using fixed synthetic wei
 
 ## 🧭 Architecture at a glance
 
-![JAX benchmark and ML robustness architecture](assets/visuals/jax-benchmark.png)
+![JAX project architecture showing the separate CPU benchmark, offline robustness experiment and local HTTP demonstration](assets/visuals/jax-workstreams.svg)
+
+Existing detailed benchmark illustration: ![JAX benchmark and ML robustness architecture](assets/visuals/jax-benchmark.png)
 
 See the detailed [architecture guide](docs/ARCHITECTURE.md) for component responsibilities, execution flows and verification boundaries.
 
