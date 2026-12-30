@@ -42,7 +42,7 @@ def _validate_experiment(seeds, epsilons, epochs, steps):
             or any(not isinstance(value, numbers.Real) or isinstance(value, bool)
                    or not math.isfinite(float(value)) or not 0 <= value <= 1
                    for value in epsilon_values)
-            or any(left >= right for left, right in zip(epsilon_values, epsilon_values[1:]))):
+            or any(left >= right for left, right in zip(epsilon_values, epsilon_values[1:], strict=False))):
         raise ValueError("epsilons must start at zero and increase strictly within [0, 1]")
     epsilon_values = tuple(float(value) for value in epsilon_values)
 
