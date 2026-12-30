@@ -2,6 +2,17 @@
 
 An educational CPU inference benchmark plus an offline, small JAX digits classifier and bounded robustness experiment.
 
+<p align="center">
+  <a href="https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml"><img src="https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml/badge.svg" alt="CPU CI"></a>
+  <a href="https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases"><img src="https://img.shields.io/github/v/release/Kapilesh-T/jax-model-inference-benchmark?display_name=tag" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Kapilesh-T/jax-model-inference-benchmark" alt="License"></a>
+</p>
+
+**Project navigation:** [Quick start](#quick-start) · [Architecture](#architecture) · [CLI guide](docs/cli/README.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Research protocol](docs/RESEARCH_PROTOCOL.md) · [Methodology](docs/METHODOLOGY.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Robustness results](docs/ROBUSTNESS.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md) · [Actions](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
+
+**Repository map:** src/ contains the installable package; tests/ contains regression and security-focused tests; scripts/ contains reproducibility and validation entry points; docs/ contains architecture, methodology, results and learning material; .github/workflows/ contains CI and package validation. The [developer architecture guide](docs/DEVELOPER_GUIDE.md) explains module responsibilities and data flow.
+
+
 **What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation, and measured model robustness on a toy dataset.
 
 **What this does not demonstrate:** a universal JIT speedup, GPU performance, production security or independent research.
