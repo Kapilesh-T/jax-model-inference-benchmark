@@ -14,6 +14,8 @@ class Weights(NamedTuple):
 
 
 def initialize(seed: int) -> Weights:
+    if type(seed) is not int or not 0 <= seed <= 0xFFFFFFFF:
+        raise ValueError("seed must be an integer in [0, 2**32 - 1]")
     k1, k2 = jax.random.split(jax.random.PRNGKey(seed))
     return Weights(jax.random.normal(k1, (64, 32)) * np.float32(0.125),
                    jnp.zeros(32), jax.random.normal(k2, (32, 10)) * np.float32(0.18),
