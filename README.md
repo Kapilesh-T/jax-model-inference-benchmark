@@ -1,76 +1,156 @@
-# JAX Model Inference Benchmark
+![JAX Model Inference Benchmark — CPU inference and ML robustness lab](assets/visuals/jax-lab-hero.svg)
 
-An educational CPU inference benchmark plus an offline, small JAX digits classifier and bounded robustness experiment.
+<div align="center">
 
-**What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation, and measured model robustness on a toy dataset.
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![JAX](https://img.shields.io/badge/JAX-CPU%20Lab-76B900?style=for-the-badge&logo=google)](https://github.com/google/jax)
+[![CPU CI](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/jax-model-inference-benchmark/ci.yml?branch=main&style=for-the-badge&label=CPU%20CI)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml)
+[![Package](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/jax-model-inference-benchmark/package.yml?branch=main&style=for-the-badge&label=Package)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml)
+[![License](https://img.shields.io/github/license/Kapilesh-T/jax-model-inference-benchmark?style=for-the-badge)](LICENSE)
 
-**What this does not demonstrate:** a universal JIT speedup, GPU performance, production security or independent research.
+**A learning lab for numerical performance, reproducibility and adversarial ML.**
 
-[CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md) · [Architecture](docs/ARCHITECTURE.md)
+[Architecture](docs/ARCHITECTURE.md) · [CLI guide](docs/cli/README.md) · [Robustness results](docs/ROBUSTNESS.md) · [Methodology](docs/METHODOLOGY.md) · [Security](SECURITY.md)
 
-[Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
+</div>
 
-[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/) · [ORCID — 0009-0007-7786-8739](https://orcid.org/0009-0007-7786-8739)
+---
 
-**Software citation:** Kapilesh T. (2026, December 20). *JAX Model Inference Benchmark (v0.3.0)* [Educational software]. [GitHub release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.3.0). This version is featured as a self-asserted Software work on the ORCID record, with AI-assisted development and CPU-only benchmark scope.
+## 🔬 Project overview
 
-## Hands-on learning note
+This repository contains two related but distinct educational workstreams:
 
-[First-call vs second-call JAX JIT timing in Google Colab](https://dev.to/kapilesh/jax-jit-on-a-cpu-my-first-call-vs-second-call-timing-experiment-4mmf) — a personal CPU learning exercise on a 256 × 256 matrix recorded about 13.26 ms and 1.33 ms, respectively. The written article is AI-generated from the learner's notebook output. This is separate from the repository's benchmark and CI results; the sample is too small to establish a general performance claim, and cache state was not controlled.
+1. **CPU inference benchmark** — compare NumPy, eager JAX and compiled JAX on a synthetic dense workload.
+2. **Offline ML robustness experiment** — evaluate bounded adversarial perturbations against a small handwritten-digit classifier.
 
-## Architecture
+The local HTTP demo is a third, separate demonstration using fixed synthetic weights. It is not a deployment of the trained digits classifier.
 
-Synthetic float32 inputs → NumPy / eager JAX / compiled JAX → float64 reference correctness comparison → synchronized latency measurement → JSON and CSV reports.
+<table>
+<tr>
+<td align="center" width="33%"><h2>01</h2><sub>CPU benchmark</sub></td>
+<td align="center" width="33%"><h2>02</h2><sub>Robustness experiment</sub></td>
+<td align="center" width="33%"><h2>03</h2><sub>Local HTTP demo</sub></td>
+</tr>
+</table>
 
-![JAX inference benchmark architecture](assets/visuals/jax-benchmark.png)
+**What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation and measured model behavior on a toy dataset.
 
-*Explanatory workflow diagram, not a captured execution screenshot.*
+**What this does not demonstrate:** universal JIT speedup, measured GPU performance, production security or independent research.
 
-## Quick start
+## 🧭 Architecture at a glance
 
-Use Python 3.12 in a virtual environment on Linux x86_64 for the full development suite. The package intentionally supports only Python 3.12 (the pinned, tested dependency stack); other versions are not validated.
+![JAX benchmark and ML robustness architecture](assets/visuals/jax-benchmark.png)
 
-```sh
+See the detailed [architecture guide](docs/ARCHITECTURE.md) for component responsibilities, execution flows and verification boundaries.
+
+```mermaid
+flowchart TD
+    A[CLI / benchmark] --> B[NumPy]
+    A --> C[JAX eager]
+    A --> D[JAX JIT]
+    B --> E[Correctness reference]
+    C --> E
+    D --> E
+    E --> F[Latency and throughput reports]
+    G[Reproduction script] --> H[Train toy classifier]
+    H --> I[FGSM / PGD evaluation]
+    I --> J[Robustness metrics]
+    K[Pytest + static checks] --> L[GitHub Actions]
+```
+
+## ⚡ Quick start
+
+**Validated environment:** Python 3.12 on Linux x86_64 for the full development suite. Other Python versions and platforms are not validated by this repository's pinned dependency stack.
+
+```bash
+git clone https://github.com/Kapilesh-T/jax-model-inference-benchmark.git
+cd jax-model-inference-benchmark
+
+python -m venv .venv
+source .venv/bin/activate
+
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock.txt
 python benchmark.py --batch 128 --width 256 --outputs 128 --repeats 200 --output results
 python -m pytest -q
 ```
 
-The benchmark separately records backend initialization, workload placement and compilation, plus median, p95, interquartile range (IQR), throughput, raw samples and environment metadata. Repeat in fresh processes and compare multiple workload sizes; shared CI measurements are exploratory, not controlled hardware comparisons. CPU development dependencies are pinned in the committed hash-verified lockfile. Python distribution builds additionally use a [hash-locked build toolchain](requirements-build-lock.txt) with no build isolation; see [reproducibility instructions](docs/REPRODUCIBILITY.md).
+The benchmark records backend initialization, workload placement and compilation separately, then reports median, p95, interquartile range, throughput, raw samples and environment metadata. JAX results are synchronized before timing ends.
 
-[CLI guide](docs/cli/README.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Research protocol](docs/RESEARCH_PROTOCOL.md) · [Methodology](docs/METHODOLOGY.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [CI evidence](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
+See the [CLI reference](docs/cli/README.md) for all supported options and [reproducibility guide](docs/REPRODUCIBILITY.md) for the locked build toolchain.
 
-## Offline ML security experiment
+## 📊 Recorded robustness experiment
 
-`bash scripts/repro.sh` runs the locked CPU tests, trains the small classifier and reproduces the bounded adversarial evaluation. See [experiment scope and results](docs/ROBUSTNESS.md), [threat model](docs/THREAT_MODEL.md), and [container rationale](docs/CONTAINER_DECISION.md). The HTTP demo remains synthetic; its serving behavior is not a trained-model deployment.
+The small classifier uses 8×8 grayscale images from the scikit-learn digits dataset. The following are documented five-seed CPU results:
+
+| Condition | Mean accuracy |
+|---|---:|
+| Clean images | **93.89%** |
+| PGD, ε = 0.10 | 60.00% |
+| PGD, ε = 0.20 | 5.22% |
 
 ![Five-seed digits classifier robustness results](docs/results/robustness.svg)
 
-*Existing measured result from the documented toy experiment; see the experiment scope for limitations.*
+These measurements describe this toy model and experiment only. They are not certified robustness, a general assessment of ML security or a claim about real-world vision systems.
 
-The top-level Python wrappers retain existing source-tree CLI/import compatibility and contain no duplicate implementations; installed consumers use the package modules. Strict mypy and additional Ruff security/bugbear rules check the package and source tree.
+- [Experiment scope and results](docs/ROBUSTNESS.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Research protocol](docs/RESEARCH_PROTOCOL.md)
+- [Raw results and methodology](docs/METHODOLOGY.md)
 
-## Source and releases
+## 🧰 Development and verification
 
-- [Latest main source ZIP](https://github.com/Kapilesh-T/jax-model-inference-benchmark/archive/refs/heads/main.zip): complete repository for source-code review.
-- [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest): versioned Python wheel, source distribution and SHA-256 checksums.
+```bash
+python -m pytest -q
+ruff check .
+mypy jax_model_inference_benchmark
+```
 
-The historical version 0.2.0 incorporates the post-rc5 regression fixes and matched single-logical-CPU benchmark methodology. The earlier [v0.2.0rc5 prerelease](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.2.0rc5) is historical. See [release provenance](docs/RELEASE_0.2.0.md) for evidence and [measured CPU results](docs/CPU_RESULTS.md) for experiment limitations. A numbered educational release is not a production-readiness or GPU-speedup claim.
+The GitHub Actions workflows run CPU tests, static checks, coverage, robustness reproduction, repeated CPU benchmarks, dependency audit, clean-container reproduction and package/container validation.
 
-## Local serving demo
+- [CPU CI history](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml)
+- [Package workflow](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml)
+- [All workflow runs](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions)
 
-Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. The service uses fixed synthetic weights, validates inputs, accepts only local Host headers, limits concurrent workers and binds only to loopback. Not production-ready; see [security scope](SECURITY.md).
+Workflow definitions and badges are not a substitute for checking the exact commit and run result.
 
-## GPU experiment
+## 🖥️ Local serving demo
 
-[External NVIDIA benchmark data and analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are available for research context. Neither is a measured result for this repository; no GPU speedup is inferred from third-party training results.
+Run `python serve.py` and POST a JSON array of eight numbers to `http://127.0.0.1:8000/predict`. The service uses fixed synthetic weights, validates inputs, accepts only local Host headers, limits concurrent workers and binds only to loopback.
 
-Use a separate compatible NVIDIA GPU environment following https://docs.jax.dev/en/latest/installation.html. Run with `JAX_PLATFORMS=cuda` to avoid silent CPU fallback. Record driver, GPU, package versions and raw reports. Do not reuse CPU dependency pins blindly for CUDA.
+This is a defensive local demo, not a production server. See [security scope](SECURITY.md).
 
-## Status
+## 🟢 NVIDIA GPU work
 
-CPU smoke tests and experiment artifacts are tracked in Actions. A small independent CPU timing exercise is documented above; full benchmark and robustness reproduction by the learner and NVIDIA GPU measurements remain pending. No GPU speedup is claimed.
+[External NVIDIA benchmark data and analytical L4 estimate](docs/EXTERNAL_GPU_EVIDENCE.md) are research context only; neither is a measured result for this repository.
 
-## Disclosure
+A real GPU experiment remains pending. Run only in a compatible NVIDIA environment, use the [official JAX installation guidance](https://docs.jax.dev/en/latest/installation.html), set `JAX_PLATFORMS=cuda` to avoid silent CPU fallback, and record GPU, driver, package versions and raw results. Do not reuse CPU dependency pins blindly for CUDA.
 
-Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones.
+## 📚 Documentation map
+
+| Guide | Purpose |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System components and execution flows |
+| [CLI reference](docs/cli/README.md) | Command-line usage |
+| [Developer guide](docs/DEVELOPER_GUIDE.md) | Development workflow |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Locked environment and reproduction |
+| [Benchmark methodology](docs/METHODOLOGY.md) | Measurement policy |
+| [Robustness experiment](docs/ROBUSTNESS.md) | Model, attacks and results |
+| [Threat model](docs/THREAT_MODEL.md) | Security assumptions and exclusions |
+| [Research protocol](docs/RESEARCH_PROTOCOL.md) | Experimental discipline |
+| [Security policy](SECURITY.md) | Security scope and reporting |
+
+## 📦 Releases and citation
+
+- [Latest validated release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/latest)
+- [Release history](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases)
+- [Source archive](https://github.com/Kapilesh-T/jax-model-inference-benchmark/archive/refs/heads/main.zip)
+
+**Software citation:** Kapilesh T. (2026, December 20). *JAX Model Inference Benchmark (v0.3.0)* [Educational software]. [GitHub release](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases/tag/v0.3.0). This is self-asserted educational software, not a peer-reviewed publication.
+
+## Disclosure and limitations
+
+Initial implementation and enhancements are AI-assisted. Independent review and reproduction are learning milestones. CPU smoke tests and experiment artifacts are tracked in Actions; full independent reproduction and NVIDIA GPU measurements remain pending.
+
+---
+
+<div align="center"><sub>Measure carefully · Reproduce honestly · State limitations</sub></div>
