@@ -1,5 +1,7 @@
 # Command-line interface
 
+[Repository home](../../README.md) · [Architecture](../ARCHITECTURE.md)
+
 The project exposes one benchmark command:
 
 - Installed package: `jax-benchmark`
@@ -55,7 +57,7 @@ python -m scripts.eval_robustness --restarts 5 --output results/robustness-5-res
 python -m scripts.eval_robustness --smoke --restarts 2
 ```
 
-`--restarts` accepts 1–20 PGD random starts per epsilon and defaults to 1, preserving the checked-in reference experiment. With multiple starts, the evaluator selects the highest cross-entropy candidate independently for each test example. The output records the restart count, and the metric comparator rejects comparisons across different restart configurations. This experiment is separate from the dense inference benchmark and may take longer as the restart count increases.
+`--restarts` accepts 1–20 PGD random starts per epsilon and defaults to 1, preserving the checked-in reference experiment. With multiple starts, the evaluator selects the highest cross-entropy candidate independently for each test example. This experiment is separate from the dense inference benchmark and may take longer as the restart count increases.
 
 ## Output
 
@@ -101,3 +103,9 @@ Use `--help` and keep dimensions within 1–2048 and repeats within 1–1000. A 
 **The output directory cannot be written**
 
 Choose a directory for which the current user has write permission. The command creates the directory if it does not exist.
+
+---
+
+## Maintainer links
+
+[GitHub](https://github.com/Kapilesh-T) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Google Developer](https://g.dev/kapilesht) · [NVIDIA Developer Forums](https://forums.developer.nvidia.com/u/kapilesh) · [GitLab](https://gitlab.com/tkapilesh2008) · [DEV Community](https://dev.to/kapilesh) · [ORCID](https://orcid.org/0009-0007-7786-8739)
