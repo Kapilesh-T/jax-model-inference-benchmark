@@ -135,3 +135,26 @@ Copy this section for each new experiment.
 A repository experiment is not automatically a peer-reviewed research contribution. Before describing work as novel, compare it with relevant literature, identify a defensible research gap, design an appropriate baseline and obtain independent review. Cite datasets, methods and external code. Disclose AI assistance and do not describe AI-generated prose as independent scientific validation.
 
 The current project is an educational engineering and research-learning platform. Its existing results are limited to the model, dataset, attacks, software versions and CPU conditions documented in [ROBUSTNESS](ROBUSTNESS.md) and [METHODOLOGY](METHODOLOGY.md).
+
+
+## 8. Controlled sensitivity sweep implementation
+
+The repository now includes `scripts/eval_attack_sweeps.py` for an exploratory extension of the protocol.
+
+Run a short code-path smoke test:
+
+```sh
+python -m scripts.eval_attack_sweeps --smoke
+```
+
+Run the full configured grid and preserve the JSON output:
+
+```sh
+python -m scripts.eval_attack_sweeps --output results/attack-sweeps.json
+```
+
+The default grid evaluates random-noise draws, PGD step counts (5, 10 and 20) and PGD restart counts (1, 3 and 5) for epsilons 0.05, 0.10 and 0.20 across seeds 42–46. PGD uses a fixed step size of epsilon/4. For restart evaluation, the script selects the highest per-example cross-entropy among the sampled random starts.
+
+The smoke mode uses one seed, two epsilon values, one PGD step count, one restart and five training epochs. It checks execution paths only; its outputs must not be presented as research findings.
+
+The JSON records environment versions, configuration, baseline metadata and per-seed measurements. Inspect the raw per-draw and per-configuration data before calculating aggregate summaries. This implementation is not a certified attack, and maximizing over a finite set of random starts does not establish the true worst-case perturbation. Random noise is a non-adversarial baseline.
