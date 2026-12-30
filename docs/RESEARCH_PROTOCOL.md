@@ -153,7 +153,7 @@ Run the full configured grid and preserve the JSON output:
 python -m scripts.eval_attack_sweeps --output results/attack-sweeps.json
 ```
 
-The default grid evaluates random-noise draws, PGD step counts (5, 10 and 20) and PGD restart counts (1, 3 and 5) for epsilons 0.05, 0.10 and 0.20 across seeds 42–46. PGD uses a fixed step size of epsilon/4. For restart evaluation, the script selects the highest per-example cross-entropy among the sampled random starts.
+The default grid evaluates random-noise draws, PGD step counts (5, 10 and 20) and PGD restart counts (1, 3 and 5) for epsilons 0.05, 0.10 and 0.20 across seeds 42–46. PGD uses a fixed step size of epsilon/4. The step-count sweep reuses a matched random initialization across step counts for each seed and epsilon to reduce initialization as a confounder. For restart evaluation, the script selects the highest per-example cross-entropy among the sampled random starts.
 
 The smoke mode uses one seed, two epsilon values, one PGD step count, one restart and five training epochs. It checks execution paths only; its outputs must not be presented as research findings.
 
