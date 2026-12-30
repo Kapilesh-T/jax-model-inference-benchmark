@@ -6,6 +6,7 @@
 [![JAX](https://img.shields.io/badge/JAX-CPU%20Lab-76B900?style=for-the-badge&logo=google)](https://github.com/google/jax)
 [![CPU CI](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/jax-model-inference-benchmark/ci.yml?branch=main&style=for-the-badge&label=CPU%20CI)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml)
 [![Package](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/jax-model-inference-benchmark/package.yml?branch=main&style=for-the-badge&label=Package)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml)
+[![Visual Learning PDF](https://img.shields.io/badge/PDF-Visual%20Learning%20Guide-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/learning-guide-pdf.yml)
 [![License](https://img.shields.io/github/license/Kapilesh-T/jax-model-inference-benchmark?style=for-the-badge)](LICENSE)
 
 **A learning lab for numerical performance, reproducibility and adversarial ML.**
