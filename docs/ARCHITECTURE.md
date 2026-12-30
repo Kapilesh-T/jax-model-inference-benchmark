@@ -101,3 +101,93 @@ The local endpoint accepts bounded JSON input and uses fixed synthetic weights. 
 - [Threat model](THREAT_MODEL.md)
 - [Research protocol](RESEARCH_PROTOCOL.md)
 - [Security policy](../SECURITY.md)
+
+
+## Architectural layers and dependency direction
+
+The repository has three deliberately separate execution domains. They share packaging, quality gates and documentation, but their metrics must not be mixed.
+
+```mermaid
+flowchart TB
+  subgraph User["User interfaces"]
+    CLI["jax-benchmark CLI"]
+    REPRO["scripts/repro.sh"]
+    DEMO["Local HTTP demo"]
+  end
+  subgraph Core["Python package"]
+    BM["benchmark.py"]
+    INF["inference.py"]
+    MODEL["model.py"]
+    ATTACK["attacks.py"]
+    ART["artifact.py"]
+    SERVE["serve.py"]
+  end
+  subgraph Evidence["Outputs and evidence"]
+    BENCH["Benchmark JSON / CSV"]
+    ROBUST["Per-seed robustness reports"]
+    HTTP["Synthetic prediction response"]
+  end
+  CLI --> BM
+  BM --> INF
+  BM --> BENCH
+  REPRO --> MODEL
+  MODEL --> ART
+  REPRO --> ATTACK
+  ATTACK --> ROBUST
+  DEMO --> SERVE
+  SERVE --> INF
+  SERVE --> HTTP
+```
+
+### Domain boundaries
+
+| Domain | Owns | Must not be interpreted as |
+|---|---|---|
+| Synthetic inference benchmark | NumPy/eager-JAX/JIT timing, synchronization, correctness reference and machine metadata | A measurement of the digits classifier or a universal hardware ranking |
+| Offline robustness experiment | Training configuration, model artifacts, FGSM/PGD evaluation and per-seed results | A production ML security assessment, certified robustness or independent scientific replication |
+| Local HTTP demonstration | Bounded loopback request handling over fixed synthetic weights | A deployment endpoint for the trained digits model or a production serving stack |
+| Engineering controls | Tests, lint/type checks, dependency locks, packaging, container scan and attestations | Proof that every deployment environment is secure |
+
+## Module contracts and dependency direction
+
+- CLI wrappers should remain thin and delegate to package entry points.
+- `benchmark.py` owns workload orchestration and report formatting; shared numerical inference belongs in `inference.py`.
+- `model.py` owns the toy classifier definition; `attacks.py` owns perturbation generation and constraints.
+- `artifact.py` owns serialization and structural validation. A digest verifies bytes only when the expected digest is obtained through a trusted channel; it does not authenticate an arbitrary artifact by itself.
+- `serve.py` owns HTTP parsing, request bounds and local transport policy. It must not silently become a route to the trained robustness model.
+- Scripts orchestrate reproducible experiments; tests verify module contracts. Avoid copying package implementations into top-level compatibility wrappers.
+
+Keep dependencies flowing from interfaces/orchestration toward the package primitives. Core numerical modules should not depend on the HTTP server, CI environment or documentation tooling.
+
+## Data and trust boundaries
+
+| Boundary | Validation / control | Residual limitation |
+|---|---|---|
+| CLI arguments → benchmark | Positive bounded dimensions/repeats; deterministic inputs | Timings remain hardware, runtime and contention dependent |
+| JAX execution → measurements | Warm-up, explicit synchronization, correctness check against float64 reference | Does not make shared CI hardware a controlled benchmark laboratory |
+| Model artifact → loader | Array-only format, shape/type/finite checks and expected digest | A hash from an untrusted source is not authenticity |
+| Attack routine → robustness report | Norm/range constraints, deterministic seed streams and machine-readable output | Tested attack family and dataset remain narrow |
+| HTTP client → local demo | Loopback binding, Host allowlist, JSON/content-length checks, body and worker limits | No authentication, TLS, rate limiting or guarantee of compute cancellation |
+
+## Evidence and test traceability
+
+| Change area | Required verification |
+|---|---|
+| Numerical inference or benchmark timing | Focused inference tests, full CPU suite, correctness reference, report-schema review and repeated-run artifact |
+| Model or attack implementation | Model/attack regression tests, norm/range checks, deterministic reproduction and report/hash review |
+| Artifact loading | Valid, malformed and tampered artifact tests; preserve trusted-digest assumptions |
+| HTTP handler | Request framing, size/type/value validation, slow-client, worker-bound, Host and generic-error tests |
+| Packaging or CLI entry points | Wheel and sdist validation, installed-wheel smoke test outside the source tree, CLI compatibility |
+| Dependency or container changes | Hash-lock validation, pip audit, container build/run and vulnerability scan |
+
+A CI pass is commit- and environment-specific. It does not replace external reproduction, security review or independent measurement.
+
+## Change and compatibility rules
+
+1. Preserve the CLI interface and installed entry point unless a deliberate breaking change is documented.
+2. Preserve JSON/CSV report fields; version the output schema before incompatible changes.
+3. Keep benchmark timing regions free of correctness checks and report generation.
+4. Keep the HTTP demo synthetic, loopback-only and explicitly non-production.
+5. Do not label a result GPU-backed without device metadata and a reproducible run on compatible hardware.
+6. Keep robustness claims limited to the declared dataset, model, attack, seeds and protocol.
+7. Update this document whenever module ownership, data flow, trust boundaries or release gates change.
