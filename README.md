@@ -1,5 +1,7 @@
 ![JAX Model Inference Benchmark — CPU inference and ML robustness lab](assets/visuals/jax-lab-hero.svg)
 
+<div align="center"><img src="assets/visuals/jax-project-icon.svg" width="104" alt="JAX benchmark repository icon"></div>
+
 <div align="center">
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
