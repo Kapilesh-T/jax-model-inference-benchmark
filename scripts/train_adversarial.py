@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 
 import jax
-import numpy as np
 
 from jax_model_inference_benchmark.attacks import pgd
 from jax_model_inference_benchmark.model import accuracy, initialize, train_step
