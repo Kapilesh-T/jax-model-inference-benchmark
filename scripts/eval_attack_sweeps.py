@@ -154,6 +154,7 @@ def evaluate(
             "norm": "L-infinity",
             "threat_model": "untargeted white-box PGD; clipped random-noise baseline",
             "restart_selection": "maximum per-example cross-entropy across starts",
+            "step_sweep_initialization": "matched random start across step counts",
         },
         "trials": trials,
         "limitations": [
