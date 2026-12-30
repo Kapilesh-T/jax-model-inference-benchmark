@@ -15,7 +15,7 @@ def valid_batch():
         (jnp.zeros((64,), dtype=jnp.float32), jnp.array([0]), "2D batch"),
         (jnp.zeros((1, 63), dtype=jnp.float32), jnp.array([0]), "64 features"),
         (jnp.zeros((0, 64), dtype=jnp.float32), jnp.array([], dtype=jnp.int32), "non-empty"),
-        (jnp.zeros((2, 64), dtype=jnp.float64), jnp.array([0, 1]), "float32"),
+        (np.zeros((2, 64), dtype=np.float64), jnp.array([0, 1]), "float32"),
         (jnp.full((2, 64), jnp.nan, dtype=jnp.float32), jnp.array([0, 1]), "finite"),
         (jnp.full((2, 64), 1.1, dtype=jnp.float32), jnp.array([0, 1]), "finite"),
         (jnp.zeros((2, 64), dtype=jnp.float32), jnp.array([0]), "one label"),
