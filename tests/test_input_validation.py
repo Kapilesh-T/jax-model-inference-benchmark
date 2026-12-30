@@ -41,6 +41,7 @@ def test_train_accepts_valid_float32_digit_batch():
     weights = train(features, targets, seed=1, epochs=1)
     assert all(np.isfinite(np.asarray(parameter)).all() for parameter in weights)
 
+
 @pytest.mark.parametrize("seed", [-1, 2**32, True, 1.5, "42"])
 def test_train_rejects_invalid_seed(seed):
     features, targets = valid_batch()
