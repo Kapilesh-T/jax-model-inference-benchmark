@@ -6,7 +6,7 @@ An educational CPU inference benchmark plus an offline, small JAX digits classif
 
 **What this does not demonstrate:** a universal JIT speedup, GPU performance, production security or independent research.
 
-[CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md)
+[CPU tests](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/ci.yml) · [Releases](https://github.com/Kapilesh-T/jax-model-inference-benchmark/releases) · [Methodology](docs/METHODOLOGY.md) · [Architecture](docs/ARCHITECTURE.md)
 
 [Project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/) · [Project wiki](https://github.com/Kapilesh-T/jax-model-inference-benchmark/wiki)
 
