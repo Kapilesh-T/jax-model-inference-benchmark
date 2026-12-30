@@ -97,7 +97,7 @@ def evaluate(
             for steps in step_counts:
                 candidate = pgd(
                     weights, x_test, y_test, epsilon,
-                    jax.random.fold_in(seed_key, steps), steps,
+                    jax.random.fold_in(seed_key, 0), steps,
                 )
                 step_rows.append({
                     "epsilon": epsilon,
