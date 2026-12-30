@@ -1,5 +1,7 @@
 # Command-line interface
 
+[Repository home](../../README.md) · [Architecture](../ARCHITECTURE.md)
+
 The project exposes one benchmark command:
 
 - Installed package: `jax-benchmark`
