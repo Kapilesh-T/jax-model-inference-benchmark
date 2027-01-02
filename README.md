@@ -10,7 +10,7 @@
 [![Package](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/jax-model-inference-benchmark/package.yml?branch=main&style=for-the-badge&label=Package)](https://github.com/Kapilesh-T/jax-model-inference-benchmark/actions/workflows/package.yml)
 [![License](https://img.shields.io/github/license/Kapilesh-T/jax-model-inference-benchmark?style=for-the-badge)](LICENSE)
 
-**A learning lab for numerical performance, reproducibility and adversarial ML.**
+**A JAX learning project covering CPU inference measurements and a small adversarial-ML experiment.**
 
 [Architecture](docs/ARCHITECTURE.md) · [CLI guide](docs/cli/README.md) · [Robustness results](docs/ROBUSTNESS.md) · [Methodology](docs/METHODOLOGY.md) · [Security](SECURITY.md)
 
@@ -26,7 +26,7 @@
 Maintained by [Kapilesh T](https://github.com/Kapilesh-T) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/).
 ## 🔬 Project overview
 
-This repository contains two related but distinct educational workstreams:
+The repository contains two separate experiments. They share a codebase, but their results should be read independently:
 
 1. **CPU inference benchmark** — compare NumPy, eager JAX and compiled JAX on a synthetic dense workload.
 2. **Offline ML robustness experiment** — evaluate bounded adversarial perturbations against a small handwritten-digit classifier.
@@ -41,9 +41,9 @@ The local HTTP demo is a third, separate demonstration using fixed synthetic wei
 </tr>
 </table>
 
-**What this demonstrates:** numerical correctness checks, synchronized CPU timings, defensive input validation and measured model behavior on a toy dataset.
+The benchmark checks numerical agreement and synchronizes JAX work before recording CPU timings. The robustness experiment reports how one small classifier behaved under the tested perturbations.
 
-**What this does not demonstrate:** universal JIT speedup, measured GPU performance, production security or independent research.
+These results do not establish that JIT is always faster, say anything about GPU performance, or amount to a production security assessment or peer-reviewed research.
 
 ## 🧭 Architecture at a glance
 
